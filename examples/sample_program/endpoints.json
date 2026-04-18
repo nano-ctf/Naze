@@ -1,0 +1,84 @@
+{
+  "domain": "example.com",
+  "endpoints": [
+    {
+      "url": "/api/v1/users/{id}",
+      "method": "GET",
+      "host": "api.example.com",
+      "observations": {
+        "status": 200,
+        "unauth_status": 401,
+        "content_type": "application/json",
+        "reflects": null
+      },
+      "inferences": [
+        {
+          "id": "INF-disc-api-users-role",
+          "stage": "discovery",
+          "claim": "Endpoint role is crud_read",
+          "claim_type": "endpoint_role",
+          "verdict": "confirmed"
+        },
+        {
+          "id": "INF-disc-api-users-id_numeric",
+          "stage": "discovery",
+          "claim": "Path parameter is numeric (sequential ID)",
+          "claim_type": "precondition",
+          "verdict": "confirmed"
+        },
+        {
+          "id": "INF-disc-api-users-auth",
+          "stage": "discovery",
+          "claim": "Endpoint requires authentication",
+          "claim_type": "precondition",
+          "verdict": "confirmed"
+        }
+      ]
+    },
+    {
+      "url": "/api/v1/search",
+      "method": "GET",
+      "host": "api.example.com",
+      "observations": {
+        "status": 200,
+        "content_type": "text/html",
+        "reflects": true
+      },
+      "inferences": [
+        {
+          "id": "INF-disc-search-role",
+          "stage": "discovery",
+          "claim": "Endpoint role is crud_read",
+          "claim_type": "endpoint_role",
+          "verdict": "confirmed"
+        },
+        {
+          "id": "INF-disc-search-reflects",
+          "stage": "discovery",
+          "claim": "Response reflects user input",
+          "claim_type": "precondition",
+          "verdict": "confirmed"
+        }
+      ]
+    },
+    {
+      "url": "/api/v1/webhook/register",
+      "method": "POST",
+      "host": "api.example.com",
+      "observations": {
+        "status": 200,
+        "content_type": "application/json"
+      },
+      "inferences": [
+        {
+          "id": "INF-disc-webhook-role",
+          "stage": "discovery",
+          "claim": "Endpoint role is webhook (accepts URL)",
+          "claim_type": "endpoint_role",
+          "verdict": "confirmed"
+        }
+      ]
+    }
+  ],
+  "updated_at": "2026-04-18T00:00:00Z"
+}

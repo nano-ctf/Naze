@@ -1,0 +1,103 @@
+# Crash Oracle References
+
+Mythos の「Address Sanitizer = perfect crash oracle」原則を Web pentest に適用したもの。
+**LLM の主観判定を排除**し、**機械的に評価可能な boolean 基準**で仮説の verdict を確定する。
+
+## なぜ Oracle が重要か
+
+Mythos が Cybench 100% / PoC first-attempt 83% を達成できたのは ASan のような「構造的に false positive を出さない oracle」を使っているから。
+bb-hunter の Web pentest でも同じ厳格さを適用することで:
+- LLM の hallucination による false positive を構造的に排除
+- 仮説の confirmed/refuted 判定が再現可能 (決定論的)
+- tester agent 間で判定基準のブレがなくなる
+
+## Oracle スキーマ
+
+各 oracle ファイル (`<vuln_type>_oracle.md`) は以下の構造を持つ:
+
+```yaml
+---
+type: idor | sqli | xss | ssrf | ssti | race_condition | auth_bypass | lfi | rce | open_redirect | prompt_injection | cors | cache_poison | http_smuggling
+severity_cap: critical | high | medium | low
+required_signals:
+  - signal_id: unique identifier
+    evaluator: http_status | body_grep | header_grep | timing_delta | oob_callback | response_hash_diff | json_path | dom_sink
+    criterion: 厳格な boolean 判定式
+    false_positive_guards: 追加の排除条件
+refutation_signals:
+  - signal_id: secure behavior marker
+    evaluator: ...
+    criterion: ...
+inconclusive_signals:
+  - signal_id: needs further testing
+    evaluator: ...
+    criterion: ...
+---
+```
+
+## 3 値判定
+
+すべての oracle は **3 値** の verdict を返す:
+
+| verdict | 意味 | 後続アクション |
+|---------|------|---------------|
+| `confirmed` | required_signals が **全て** true かつ refutation_signals が **全て** false | PoC 生成へ |
+| `refuted` | refutation_signals の **いずれか** が true | 防御あり、bypass 仮説へ |
+| `inconclusive` | required も refutation も決定的でない | pt-refine で payload を進化させて再試行 |
+
+**重要な原則**: "confirmed" に 1 つでも曖昧さがあれば必ず `inconclusive` とする (false positive を出すより refine に回す)。
+
+## False Positive Guards
+
+各 signal には必ず `false_positive_guards` を付ける。例:
+- 反射 XSS: canary が **実行コンテキストで reflect** しているか (HTML body の単なるテキストだけでなく `<script>` や属性値に)
+- SQLi timing: `sleep(5)` の **差分が 4-7 秒の範囲**、かつ同一エンドポイントへの control リクエストが 1 秒未満
+- SSRF: OOB callback が **仮説送信から 60 秒以内** に届き、**本番環境のホストからの DNS lookup でない** こと
+
+## Evaluator 種別
+
+| evaluator | 評価方法 | スクリプト |
+|-----------|---------|----------|
+| `http_status` | HTTP ステータスコードの等値/範囲判定 | `eval_http_status.sh` |
+| `body_grep` | レスポンスボディの正規表現マッチ | `eval_body_grep.sh` |
+| `header_grep` | レスポンスヘッダーの正規表現マッチ | `eval_header_grep.sh` |
+| `timing_delta` | baseline とのタイミング差 (ms) | `eval_timing.sh` |
+| `oob_callback` | Interactsh への callback 着信 | `eval_oob.sh` |
+| `response_hash_diff` | レスポンスハッシュの A/B 差異 | `eval_hash_diff.sh` |
+| `json_path` | JSON フィールドの値検査 | `eval_jsonpath.sh` |
+| `dom_sink` | JS での sink 到達性 (DOM parse + static trace) | `eval_dom_sink.sh` |
+
+これら evaluator は `scripts/oracles/` 配下に実装、`apply_oracle.sh` から dispatch される。
+
+## 一覧 (vuln type × oracle ファイル)
+
+| vuln type | oracle ファイル | crash oracle の核 |
+|-----------|----------------|------------------|
+| IDOR | `idor_oracle.md` | 他ユーザ固有フィールドの leak |
+| SQLi | `sqli_oracle.md` | timing delta + DB error signature |
+| XSS | `xss_oracle.md` | canary 反射 × 実行コンテキスト |
+| SSRF | `ssrf_oracle.md` | OOB callback + timing guard |
+| SSTI | `ssti_oracle.md` | 算術式の評価結果 OR timing OOB |
+| Race Condition | `race_oracle.md` | N 並列で N+1 成功 |
+| Auth Bypass | `auth_bypass_oracle.md` | protected リソースの status 遷移 |
+| LFI | `lfi_oracle.md` | 既知ファイルシグネチャの抽出 |
+| RCE | `rce_oracle.md` | command output + OOB |
+| Open Redirect | `open_redirect_oracle.md` | Location ヘッダーのホスト変化 |
+| Prompt Injection | `prompt_injection_oracle.md` | system prompt leak + 権限外操作の成功 |
+| CORS | `cors_oracle.md` | 任意 Origin の Access-Control-Allow-Origin + credentials |
+| Cache Poisoning | `cache_poison_oracle.md` | キャッシュヘッダー + 汚染レスポンスの第三者への返却 |
+
+## 使い方 (tester agent 側)
+
+```bash
+# 仮説 HYP-001 に対して、1 回のテスト結果を oracle に投げる
+bash scripts/oracles/apply_oracle.sh \
+  --hypothesis-id HYP-001 \
+  --vuln-type idor \
+  --test-result /tmp/test_result.json
+
+# 返り値: verdict + matched_signals + evidence
+# → confirmed なら pt-poc へ
+# → refuted なら bypass 仮説生成へ
+# → inconclusive なら pt-refine へ
+```

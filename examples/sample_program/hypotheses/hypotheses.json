@@ -1,0 +1,106 @@
+{
+  "domain": "example.com",
+  "hypotheses": [
+    {
+      "id": "HYP-001",
+      "type": "idor",
+      "category": "a",
+      "title": "IDOR in /api/v1/users/{id} - numeric ID allows enumeration",
+      "target": {
+        "host": "api.example.com",
+        "endpoint": "/api/v1/users/{id}",
+        "method": "GET",
+        "parameter": "id (path)",
+        "parameter_type": "numeric_sequential"
+      },
+      "confidence": 0.75,
+      "confidence_posterior": 0.85,
+      "confidence_history": [
+        {"stage": "initial", "value": 0.75, "reason": "pattern match", "at": "2026-04-18T00:00:00Z"},
+        {"stage": "preflight_stage25", "delta": 0.10, "reason": "all required preconditions confirmed", "at": "2026-04-18T00:01:00Z"}
+      ],
+      "preconditions": [
+        {
+          "id": "PRE-001-a",
+          "claim": "Path parameter is numeric",
+          "inference_ref": "INF-disc-api-users-id_numeric",
+          "required": true,
+          "verdict": "confirmed"
+        },
+        {
+          "id": "PRE-001-b",
+          "claim": "Endpoint requires authentication",
+          "inference_ref": "INF-disc-api-users-auth",
+          "required": true,
+          "verdict": "confirmed"
+        }
+      ],
+      "preflight_verdict": "preconditions_confirmed",
+      "severity_estimate": "high",
+      "bounty_estimate": "$2000-$5000",
+      "duplication_risk": 0.30,
+      "priority_score": 78,
+      "test_plan": {
+        "skill": "pt-authtest",
+        "setup": ["Create Account A and Account B", "Capture both auth tokens"],
+        "requests": [
+          {
+            "description": "Access Account A's profile with Account B's token",
+            "method": "GET",
+            "url": "/api/v1/users/{account_a_id}",
+            "headers": {"Authorization": "Bearer {ACCOUNT_B_TOKEN}"},
+            "expected_vulnerable": "200 with Account A's data",
+            "expected_secure": "403 or 404"
+          }
+        ],
+        "success_criteria": "Account B's token returns Account A's data"
+      },
+      "rationale": "Numeric sequential IDs in path parameter suggest no authorization check against auth context. Pre-conditions (numeric ID + auth required) both confirmed."
+    },
+    {
+      "id": "HYP-002",
+      "type": "ssrf",
+      "category": "d",
+      "title": "SSRF via /api/v1/webhook/register url parameter",
+      "target": {
+        "host": "api.example.com",
+        "endpoint": "/api/v1/webhook/register",
+        "method": "POST",
+        "parameter": "url (body)",
+        "parameter_type": "url"
+      },
+      "confidence": 0.65,
+      "confidence_posterior": 0.65,
+      "preconditions": [
+        {
+          "id": "PRE-002-a",
+          "claim": "Endpoint is a webhook (accepts URL)",
+          "inference_ref": "INF-disc-webhook-role",
+          "required": true,
+          "verdict": "confirmed"
+        }
+      ],
+      "preflight_verdict": "preconditions_confirmed",
+      "severity_estimate": "critical",
+      "bounty_estimate": "$5000-$10000",
+      "duplication_risk": 0.25,
+      "priority_score": 82,
+      "test_plan": {
+        "skill": "pt-scanner",
+        "setup": ["Obtain fresh Interactsh session"],
+        "requests": [
+          {
+            "method": "POST",
+            "url": "/api/v1/webhook/register",
+            "body": {"url": "https://{OOB_SESSION}/probe-{CANARY}"},
+            "expected_vulnerable": "Interactsh callback from target server IP within 60s",
+            "expected_secure": "URL sanitization error (400/422) or no callback"
+          }
+        ],
+        "success_criteria": "OOB callback received at Interactsh with source IP matching target"
+      },
+      "rationale": "Webhook endpoint accepting URL parameter is a classic SSRF sink. No CDN/WAF observed on api.example.com; direct origin likely reachable."
+    }
+  ],
+  "updated_at": "2026-04-18T00:00:00Z"
+}

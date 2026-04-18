@@ -1,0 +1,65 @@
+{
+  "engagement_id": "sample-internal-001",
+  "engagement_type": "internal",
+  "client": "Sample Client Corp (架空)",
+  "contact": {
+    "technical_poc": "eng-lead@example.internal",
+    "emergency": "+1-555-0100"
+  },
+  "started_at": "2026-04-01T00:00:00Z",
+  "expires_at": "2026-04-30T23:59:59Z",
+  "in_scope": {
+    "networks": ["192.168.99.0/24"],
+    "domains": ["*.corp.example.internal"],
+    "hosts": ["dc01.corp.example.internal", "fileserver01.corp.example.internal"]
+  },
+  "out_of_scope": {
+    "networks": ["10.0.0.0/8", "192.168.1.0/24"],
+    "hosts": ["hrsystem.corp.example.internal", "payroll.corp.example.internal"]
+  },
+  "compliance_frameworks": ["pci-dss", "nist-800-53"],
+  "rules_of_engagement": {
+    "max_severity_auto": "high",
+    "prohibited_actions": [
+      "DoS / stress testing",
+      "Production data exfiltration (beyond proof-of-impact samples)",
+      "Social engineering against staff",
+      "Physical access attempts",
+      "Credential cracking of real user accounts",
+      "Lateral movement execution (documentation only)",
+      "Modification/deletion of production data"
+    ],
+    "allowed_actions": [
+      "Network service enumeration",
+      "Vulnerability scanning within scope",
+      "Authenticated testing with provided test accounts",
+      "AD attack path discovery (BloodHound, Kerberoasting)",
+      "Password policy audit",
+      "Post-exploitation documentation (no execution)"
+    ],
+    "rate_limits": {
+      "requests_per_second": 5,
+      "max_concurrent": 3
+    },
+    "notification_required": [
+      "Before running password spray",
+      "Before attempting ADCS exploitation",
+      "Before touching any production database"
+    ]
+  },
+  "test_accounts": [
+    {
+      "role": "standard_user",
+      "username": "pentest_std@corp.example.internal",
+      "password_env": "PENTEST_STD_PW",
+      "notes": "Use via secret_ref only; never log plaintext"
+    },
+    {
+      "role": "privileged_user",
+      "username": "pentest_priv@corp.example.internal",
+      "password_env": "PENTEST_PRIV_PW"
+    }
+  ],
+  "authorization_document": "docs/engagement-letter-2026-04.pdf",
+  "note": "This is a SAMPLE engagement.json. All hosts/IPs/domains use RFC-reserved namespaces."
+}

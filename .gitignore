@@ -1,0 +1,96 @@
+# =============================================================================
+# Execution results — NEVER publish (contains real engagement data)
+# =============================================================================
+workspace/**
+!workspace/README.md
+!workspace/.gitkeep
+
+# =============================================================================
+# Personal / local Claude Code settings
+# =============================================================================
+.claude/settings.local.json
+.claude/.secrets
+.claude/cache/
+
+# =============================================================================
+# Secrets / credentials
+# =============================================================================
+*.env
+.env*
+!*.env.example
+secrets.json
+secrets.yaml
+secrets.yml
+credentials*
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*.cookies
+cookies.txt
+sessions/
+
+# =============================================================================
+# Engagement-specific configuration (must be per-user)
+# =============================================================================
+engagement.local.json
+scope.local.json
+!scope_template.json
+
+# =============================================================================
+# Python / build artefacts
+# =============================================================================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# =============================================================================
+# OS / Editor noise
+# =============================================================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*.swn
+*~
+.vscode/settings.json
+.vscode/launch.json
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# =============================================================================
+# Logs & temp files
+# =============================================================================
+*.log
+!workspace/README.md
+*.tmp
+*.temp
+*.bak
+*.orig
+.rate_history
+.tool_cache/
+
+# =============================================================================
+# Screenshots / binary artefacts (usually in workspace/, but double-safety)
+# =============================================================================
+screenshots/
+*.png
+*.jpg
+*.jpeg
+*.pdf
+!docs/**/*.png
+!docs/**/*.jpg
+!examples/**/*.png

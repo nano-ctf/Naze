@@ -1,0 +1,198 @@
+{
+  "teams": {
+    "full-engage": {
+      "description": "フルパイプライン: Recon + Discovery を並列実行後、Hypothesis 構築、テスト、ポストエクスプロイト、レポート+コンプライアンス",
+      "engagement_type": ["default", "external", "web_app"],
+      "phases": [
+        {
+          "name": "parallel-recon",
+          "agents": ["recon-agent", "discovery-agent"],
+          "parallel": true,
+          "description": "偵察とコンテンツ発見を並列実行"
+        },
+        {
+          "name": "hypothesis",
+          "agents": ["hypothesis-agent"],
+          "parallel": false,
+          "depends_on": "parallel-recon",
+          "description": "Phase 1 の結果から仮説構築"
+        },
+        {
+          "name": "parallel-test",
+          "agents": ["idor-tester", "injection-tester", "auth-tester", "llm-tester", "advanced-tester"],
+          "parallel": true,
+          "depends_on": "hypothesis",
+          "description": "仮説タイプに応じたテスターを並列起動"
+        },
+        {
+          "name": "post-exploit",
+          "agents": ["post-exploit-agent"],
+          "parallel": false,
+          "depends_on": "parallel-test",
+          "description": "侵入後の横展開・権限昇格・情報収集"
+        },
+        {
+          "name": "parallel-report",
+          "agents": ["reporter-agent", "compliance-agent"],
+          "parallel": true,
+          "depends_on": "post-exploit",
+          "description": "confirmed findings のレポート生成とコンプライアンスチェック"
+        }
+      ]
+    },
+    "internal-engage": {
+      "description": "内部ネットワークペネトレーションテスト: AD/インフラ重視のテストフロー",
+      "engagement_type": ["internal"],
+      "phases": [
+        {
+          "name": "parallel-recon",
+          "agents": ["recon-agent", "discovery-agent"],
+          "parallel": true,
+          "description": "偵察とコンテンツ発見を並列実行"
+        },
+        {
+          "name": "hypothesis",
+          "agents": ["hypothesis-agent"],
+          "parallel": false,
+          "depends_on": "parallel-recon",
+          "description": "Phase 1 の結果から仮説構築"
+        },
+        {
+          "name": "parallel-test",
+          "agents": ["auth-tester", "injection-tester", "advanced-tester", "infra-tester-agent"],
+          "parallel": true,
+          "depends_on": "hypothesis",
+          "description": "仮説タイプに応じたテスターを並列起動（インフラテスター含む）"
+        },
+        {
+          "name": "post-exploit",
+          "agents": ["post-exploit-agent"],
+          "parallel": false,
+          "depends_on": "parallel-test",
+          "description": "侵入後の横展開・権限昇格・情報収集"
+        },
+        {
+          "name": "parallel-report",
+          "agents": ["reporter-agent", "compliance-agent"],
+          "parallel": true,
+          "depends_on": "post-exploit",
+          "description": "confirmed findings のレポート生成とコンプライアンスチェック"
+        }
+      ]
+    },
+    "cloud-engage": {
+      "description": "クラウド環境ペネトレーションテスト: クラウドインフラ・コンテナ重視のテストフロー",
+      "engagement_type": ["cloud"],
+      "phases": [
+        {
+          "name": "parallel-recon",
+          "agents": ["recon-agent", "discovery-agent"],
+          "parallel": true,
+          "description": "偵察とコンテンツ発見を並列実行"
+        },
+        {
+          "name": "hypothesis",
+          "agents": ["hypothesis-agent"],
+          "parallel": false,
+          "depends_on": "parallel-recon",
+          "description": "Phase 1 の結果から仮説構築"
+        },
+        {
+          "name": "parallel-test",
+          "agents": ["injection-tester", "auth-tester", "advanced-tester", "infra-tester-agent"],
+          "parallel": true,
+          "depends_on": "hypothesis",
+          "description": "仮説タイプに応じたテスターを並列起動（インフラテスター含む）"
+        },
+        {
+          "name": "post-exploit",
+          "agents": ["post-exploit-agent"],
+          "parallel": false,
+          "depends_on": "parallel-test",
+          "description": "侵入後の横展開・権限昇格・情報収集"
+        },
+        {
+          "name": "parallel-report",
+          "agents": ["reporter-agent", "compliance-agent"],
+          "parallel": true,
+          "depends_on": "post-exploit",
+          "description": "confirmed findings のレポート生成とコンプライアンスチェック"
+        }
+      ]
+    },
+    "full-scope-engage": {
+      "description": "フルスコープペネトレーションテスト: 全テスターを動員した包括的テストフロー",
+      "engagement_type": ["full_scope"],
+      "phases": [
+        {
+          "name": "parallel-recon",
+          "agents": ["recon-agent", "discovery-agent", "infra-tester-agent"],
+          "parallel": true,
+          "description": "偵察・コンテンツ発見・インフラ列挙を並列実行"
+        },
+        {
+          "name": "hypothesis",
+          "agents": ["hypothesis-agent"],
+          "parallel": false,
+          "depends_on": "parallel-recon",
+          "description": "Phase 1 の結果から仮説構築"
+        },
+        {
+          "name": "parallel-test",
+          "agents": ["idor-tester", "injection-tester", "auth-tester", "llm-tester", "advanced-tester", "infra-tester-agent"],
+          "parallel": true,
+          "depends_on": "hypothesis",
+          "description": "全テスターを並列起動（インフラテスター含む）"
+        },
+        {
+          "name": "post-exploit",
+          "agents": ["post-exploit-agent"],
+          "parallel": false,
+          "depends_on": "parallel-test",
+          "description": "侵入後の横展開・権限昇格・情報収集"
+        },
+        {
+          "name": "parallel-report",
+          "agents": ["reporter-agent", "compliance-agent"],
+          "parallel": true,
+          "depends_on": "post-exploit",
+          "description": "confirmed findings のレポート生成とコンプライアンスチェック"
+        }
+      ]
+    },
+    "diff-check": {
+      "description": "差分チェック: 仮説優先フローで新規資産を即座にテスト",
+      "phases": [
+        {
+          "name": "diff-recon",
+          "agents": ["recon-agent"],
+          "parallel": false,
+          "description": "差分Recon (checkpoint から)"
+        },
+        {
+          "name": "diff-hypothesis",
+          "agents": ["hypothesis-agent"],
+          "parallel": false,
+          "depends_on": "diff-recon",
+          "description": "新規資産の仮説構築 (nuclei より先)"
+        }
+      ]
+    },
+    "targeted-test": {
+      "description": "特定の仮説を検証するテストチーム",
+      "phases": [
+        {
+          "name": "test",
+          "agents": ["idor-tester", "injection-tester", "auth-tester", "llm-tester", "advanced-tester", "infra-tester-agent"],
+          "parallel": true,
+          "description": "仮説タイプに応じてテスターを選択・並列起動"
+        }
+      ]
+    }
+  },
+  "defaults": {
+    "timeout_per_phase_minutes": 60,
+    "checkpoint_interval_minutes": 5,
+    "notify_on_finding": true
+  }
+}

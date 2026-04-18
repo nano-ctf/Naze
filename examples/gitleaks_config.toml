@@ -1,0 +1,66 @@
+# bb-hunter custom gitleaks config
+# Extends default rules with project-specific patterns that should never appear
+# in the public repo.
+
+title = "bb-hunter secrets scan"
+
+[extend]
+# Inherit all default gitleaks rules (AWS, GitHub, GCP, Azure, Stripe, etc.)
+useDefault = true
+
+# =============================================================================
+# Custom rules — fail on project-specific leak patterns
+# =============================================================================
+
+[[rules]]
+id = "firebase-api-key"
+description = "Firebase / Google API Key (AIza...)"
+regex = '''AIza[0-9A-Za-z\-_]{35}'''
+keywords = ["AIza"]
+tags = ["google", "firebase", "key"]
+
+[[rules]]
+id = "personal-path-yugem"
+description = "Personal local path (yugem) — genericize to ${BB_HUNTER_ROOT}"
+regex = '''/mnt/c/Users/yugem'''
+keywords = ["yugem"]
+tags = ["personal", "local-path"]
+
+[[rules]]
+id = "personal-path-pentest-user"
+description = "Personal local path (pentest user) — genericize to ${BB_HUNTER_ROOT}"
+regex = '''(/mnt/c/Users/pentest|C:\\Users\\pentest)/Desktop/bb-hunter'''
+keywords = ["pentest"]
+tags = ["personal", "local-path"]
+
+[[rules]]
+id = "real-engagement-cm-com"
+description = "Reference to cm.com Intigriti program — must not be public"
+regex = '''\b(ecr-prod-7de91|ecr-acceptance-82fc4)\b'''
+keywords = ["ecr-prod", "ecr-acceptance"]
+tags = ["engagement", "real-target"]
+
+# =============================================================================
+# Allowlist — known safe occurrences
+# =============================================================================
+
+[allowlist]
+description = "Paths that are intentionally example / placeholder"
+paths = [
+    "examples/**",          # sanitized samples use example.com etc.
+    "references/**",        # Oracle definitions contain example payloads
+    "workspace/**",         # gitignored anyway, but double-safety
+    "bb-automation-design-*.md",  # design docs mention example targets
+]
+
+# Allow placeholder-looking strings inside Oracle / PoC templates
+regexes = [
+    '''<valid_admin>''',
+    '''<user_claims>''',
+    '''<admin_claims_forged>''',
+    '''\{VICTIM_.+\}''',     # PoC placeholders
+    '''\{ATTACKER_.+\}''',
+    '''\{CANARY\}''',
+    '''\{OOB_SESSION\}''',
+    '''AIzaSyBxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXx''',  # obvious dummy
+]

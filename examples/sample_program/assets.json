@@ -1,0 +1,78 @@
+{
+  "domain": "example.com",
+  "program": "Sample Bug Bounty (架空)",
+  "platform": "none-example-only",
+  "hosts": [
+    {
+      "host": "api.example.com",
+      "url": "https://api.example.com",
+      "ip": "192.0.2.10",
+      "status_code": 200,
+      "title": "Sample API",
+      "technologies": ["Node.js", "Express", "PostgreSQL"],
+      "cdn": null,
+      "waf": null,
+      "server_header": "nginx"
+    },
+    {
+      "host": "www.example.com",
+      "url": "https://www.example.com",
+      "ip": "192.0.2.20",
+      "status_code": 200,
+      "title": "Sample Web App",
+      "technologies": ["React", "Next.js"],
+      "cdn": "Cloudflare",
+      "waf": null,
+      "server_header": "cloudflare"
+    },
+    {
+      "host": "admin.example.com",
+      "url": "https://admin.example.com",
+      "ip": "192.0.2.30",
+      "status_code": 401,
+      "title": "Sample Admin Panel",
+      "technologies": ["Express"],
+      "cdn": null,
+      "waf": null,
+      "server_header": "nginx"
+    }
+  ],
+  "subdomains_total": 3,
+  "inferences": [
+    {
+      "id": "INF-recon-0",
+      "stage": "recon",
+      "claim": "Target uses Express/Node.js",
+      "claim_type": "framework",
+      "derived_from": ["recon/alive_hosts.json"],
+      "confidence_prior": 0.85,
+      "confidence_posterior": 0.85,
+      "falsification": {
+        "cheap_check": "grep:'X-Powered-By: Express'@recon/alive_hosts.json",
+        "expected_true_signal": "X-Powered-By: Express header detected"
+      },
+      "evidence": [],
+      "verdict": "confirmed",
+      "verified_at": "2026-04-18T00:00:00Z",
+      "verifier": "pt-verify:cheap_grep"
+    },
+    {
+      "id": "INF-recon-1",
+      "stage": "recon",
+      "claim": "Target is a SaaS multi-tenant application",
+      "claim_type": "archetype",
+      "derived_from": ["discovery/*/endpoints.json"],
+      "confidence_prior": 0.80,
+      "confidence_posterior": 0.80,
+      "falsification": {
+        "cheap_check": "grep:'/(tenants|orgs)/'@discovery/*/endpoints.json",
+        "expected_true_signal": "tenant/org endpoint paths observed"
+      },
+      "evidence": [],
+      "verdict": "confirmed",
+      "verified_at": "2026-04-18T00:00:00Z",
+      "verifier": "pt-verify:cheap_grep"
+    }
+  ],
+  "updated_at": "2026-04-18T00:00:00Z"
+}
