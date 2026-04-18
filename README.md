@@ -1,165 +1,167 @@
 # BB Hunter
 
-> ## ⚠️ AUTHORIZED USE ONLY — 認可された使用のみ
+> 🌏 **日本語版**: [README_JP.md](README_JP.md)
+
+> ## ⚠️ AUTHORIZED USE ONLY
 >
-> bb-hunter はペネトレーションテスト自動化ツールです。
-> **ターゲットシステムの所有者から明示的な書面での許可を得ていない場合、使用は違法です。**
+> bb-hunter is a penetration testing automation platform.
+> **Using it against systems without explicit written authorization from the owner is illegal in most jurisdictions.**
 >
-> ほぼ全ての国で不正アクセスは犯罪とされています:
+> Unauthorized access is criminalized almost everywhere:
 > - 🇺🇸 Computer Fraud and Abuse Act (CFAA) — 18 U.S.C. §1030
-> - 🇯🇵 不正アクセス禁止法
+> - 🇯🇵 Unauthorized Computer Access Act (不正アクセス禁止法)
 > - 🇬🇧 Computer Misuse Act 1990
-> - 🇪🇺 Directive 2013/40/EU
+> - 🇪🇺 Directive 2013/40/EU on attacks against information systems
 > - 🇸🇬 Computer Misuse Act 1993
 >
-> **許容される使用**:
-> - ✅ Bug Bounty プログラム (スコープ内であることを必ず確認)
-> - ✅ 書面の契約 + Rules of Engagement (RoE) を伴うペンテスト業務
-> - ✅ 自分が所有する / 運用権限を持つシステム / ラボ環境
-> - ✅ 主催者が認可する CTF 競技
+> **Acceptable use**:
+> - ✅ Bug Bounty programs (always verify the target is in scope first)
+> - ✅ Engagements backed by a signed contract and Rules of Engagement (RoE)
+> - ✅ Systems you own or control (your own lab / staging environment)
+> - ✅ Capture-The-Flag (CTF) challenges authorized by the organizer
 >
-> **絶対に禁止**:
-> - ❌ 無許可の第三者システムに対する使用
-> - ❌ 本リポジトリへの実ターゲットデータ/実 finding/実エクスプロイトの commit
-> - ❌ 特定ベンダーを狙い撃ちする未公開脆弱性の実装を PR として提出
+> **Strictly prohibited**:
+> - ❌ Use against any third-party system without authorization
+> - ❌ Committing real target data, findings, or exploits to this repository
+> - ❌ Submitting PRs that weaponize undisclosed vulnerabilities against specific vendors
 >
-> 著者・貢献者は誤用に対して一切の責任を負いません。本ツールを使用することで、
-> あなたは必要な全ての認可を取得済みであること、および適用される全ての法律に
-> 準拠することを表明・保証したものとみなされます。詳細は [LICENSE](LICENSE) を参照。
+> The authors and contributors accept no liability for misuse. By using this software
+> you represent and warrant that you have all required authorizations and that your
+> use complies with every applicable law. See [LICENSE](LICENSE) for full details.
 
 ---
 
-**仮説駆動型のペネトレーションテスト自動化プラットフォーム** — Web / Active Directory / Cloud / Infrastructure / Post-exploitation / Compliance / LLM を統合した 7 ドメイン対応システム。Claude Code 上で動作する。
+**A hypothesis-driven pentest automation platform** that integrates 7 domains — Web, Active Directory, Cloud, Infrastructure, Post-exploitation, Compliance, LLM — and runs inside Claude Code.
 
-Anthropic の **Claude Mythos** が示した「**コードを読んで仮説を立て、実際に動かして検証し、PoC まで出力する**」methodology をペンテスト領域全般に適用。12 コマンド、14 スキル、12 専門エージェントで構成される。
+Built on the methodology that Anthropic's **Claude Mythos** demonstrated: "**read code, form a hypothesis, run it to confirm, and output a working PoC**." BB Hunter applies this to penetration testing at large. The system is composed of 12 commands, 14 skills, and 12 specialist agents.
 
 ---
 
-## もくじ
+## Table of Contents
 
-- [何ができるのか](#何ができるのか)
-- [代表的なユースケース](#代表的なユースケース)
-- [クイックスタート](#クイックスタート)
-- [アーキテクチャ](#アーキテクチャ)
-- [3 つの精度向上機構](#3-つの精度向上機構)
-- [コマンド一覧](#コマンド一覧)
-- [ツール一覧](#ツール一覧)
-- [ディレクトリ構成](#ディレクトリ構成)
-- [メトリクスと精度計測](#メトリクスと精度計測)
+- [What It Does](#what-it-does)
+- [Representative Use Cases](#representative-use-cases)
+- [Quick Start](#quick-start)
+- [Architecture](#architecture)
+- [The Three Accuracy Mechanisms](#the-three-accuracy-mechanisms)
+- [Command Reference](#command-reference)
+- [Tool Inventory](#tool-inventory)
+- [Directory Layout](#directory-layout)
+- [Metrics & Calibration](#metrics--calibration)
 - [FAQ](#faq)
-- [ライセンス・免責](#ライセンス免責)
+- [License & Disclaimer](#license--disclaimer)
 
 ---
 
-## 何ができるのか
+## What It Does
 
-### ひとことで
+### In one sentence
 
-**ターゲット (ドメイン / CIDR / クラウドアカウント) を 1 つ渡すだけで、偵察 → 攻撃面発見 → 脆弱性仮説生成 → 検証 → PoC 付きレポートまで自動化**。Bug Bounty, 社内ペンテスト, クラウド構成レビュー, AD 監査, コンプライアンス監査 などに対応。
+**Hand it a single target (domain / CIDR / cloud account) and get end-to-end automation** — recon → attack-surface mapping → hypothesis generation → verification → PoC-ready report. Works for Bug Bounty, internal pentests, cloud reviews, AD audits, and compliance assessments.
 
-### 対応ドメイン一覧
+### Supported domains
 
-| ドメイン | 主な機能 | 代表エージェント・スキル |
-|---------|---------|------------------------|
-| **Web pentest** | XSS, SQLi, IDOR, SSRF, SSTI, Race, Auth bypass, LFI, RCE, CORS, Open Redirect | `injection-tester`, `idor-tester`, `auth-tester`, `advanced-tester` / `pt-scanner`, `pt-authtest` |
-| **Active Directory** | Kerberos (Kerberoasting, AS-REP Roasting), ADCS 攻撃パス, 強制認証 (PetitPotam), パスワードポリシー監査, ACL 悪用 | `infra-tester-agent` / `pt-infra` + `scripts/ad/*`, `scripts/recon/ad/*` |
-| **Infrastructure / Network** | SMB signing, LDAP signing, SSL/TLS 監査, デフォルトクレデンシャル, DNS ゾーン転送, メール (SPF/DKIM/DMARC), パッチレベル | `infra-tester-agent` / `pt-infra` + `scripts/infra/*` |
-| **Cloud (AWS/Azure/GCP)** | バケット列挙 (S3/Azure Blob/GCS), IAM 設定レビュー, 公開資産検出, メタデータ API | `infra-tester-agent` + `scripts/recon/cloud/*` (aws_enum, azure_enum, gcp_enum) |
-| **Post-exploitation** | 権限昇格パス特定 (LinPEAS/WinPEAS), 内部列挙, データ分類, 横展開マッピング, トークン抽出 | `post-exploit-agent` / `pt-post-exploit` + `scripts/post-exploit/*` |
-| **Compliance** | OWASP Top 10 2021, PCI-DSS v4.0, NIST 800-53, SOC 2 マッピング + ギャップ分析 | `compliance-agent` / `pt-compliance` + `scripts/compliance/*` |
-| **LLM / AI** | プロンプトインジェクション, ツール悪用, System Prompt Leak, 間接 injection | `llm-tester` / `pt-scanner` + `references/ai_llm_patterns/` |
+| Domain | Capabilities | Primary agents / skills |
+|--------|--------------|-------------------------|
+| **Web pentest** | XSS, SQLi, IDOR, SSRF, SSTI, Race conditions, Auth bypass, LFI, RCE, CORS, Open Redirect | `injection-tester`, `idor-tester`, `auth-tester`, `advanced-tester` / `pt-scanner`, `pt-authtest` |
+| **Active Directory** | Kerberos (Kerberoasting, AS-REP Roasting), ADCS attack paths, forced authentication (PetitPotam), password-policy audit, ACL abuse | `infra-tester-agent` / `pt-infra` + `scripts/ad/*`, `scripts/recon/ad/*` |
+| **Infrastructure / Network** | SMB signing, LDAP signing, SSL/TLS audit, default credentials, DNS zone transfer, mail (SPF/DKIM/DMARC), patch-level checks | `infra-tester-agent` / `pt-infra` + `scripts/infra/*` |
+| **Cloud (AWS / Azure / GCP)** | Bucket enumeration (S3 / Azure Blob / GCS), IAM review, public-asset detection, metadata-API probing | `infra-tester-agent` + `scripts/recon/cloud/*` (aws_enum, azure_enum, gcp_enum) |
+| **Post-exploitation** | Privilege-escalation path discovery (LinPEAS / WinPEAS), internal enumeration, data classification, pivot mapping, token extraction | `post-exploit-agent` / `pt-post-exploit` + `scripts/post-exploit/*` |
+| **Compliance** | Mapping findings to OWASP Top 10 2021, PCI-DSS v4.0, NIST 800-53, SOC 2 + gap analysis | `compliance-agent` / `pt-compliance` + `scripts/compliance/*` |
+| **LLM / AI** | Prompt injection, tool abuse, system-prompt leak, indirect injection | `llm-tester` / `pt-scanner` + `references/ai_llm_patterns/` |
 
-### なぜ従来の自動化ツールと違うのか
+### Why it differs from conventional automation
 
-- **ブラインド実行しない**: nuclei テンプレを端から全部投げるのではなく、**仮説駆動** (先に仮説を立ててから検証)
-- **LLM の主観を排除**: 脆弱性判定は正規表現・timing delta・OOB callback・HTTP status 等の **機械的 boolean 基準** (= Mythos の "Address Sanitizer as crash oracle" 原則)
-- **仮説精度が時間とともに向上**: 全ての verdict がメトリクスに蓄積され、次回の confidence 補正に使われる
-- **PoC が自動で付く**: 発見された脆弱性は即座に動作する再現スクリプトになる (報告書にそのまま貼れる)
-- **エンゲージメント駆動**: `engagement.json` に RoE (Rules of Engagement) を定義し、スコープ外・禁止アクションは全エージェントが尊重
+- **No blind execution**: instead of firing every nuclei template, bb-hunter is **hypothesis-driven** — form a theory first, then verify.
+- **No LLM subjectivity in verdicts**: every vulnerability judgement is made by **machine-decidable boolean criteria** (regex, timing delta, OOB callback, HTTP status). This is the "Address Sanitizer as crash oracle" principle that Mythos championed, ported to the web domain.
+- **Accuracy improves over time**: every verdict is written to metrics and feeds back into confidence calibration for future runs.
+- **PoCs are written for you**: every confirmed finding yields an immediately reproducible exploit script (you can paste it straight into a report).
+- **Engagement-driven**: `engagement.json` encodes the Rules of Engagement (RoE) — every agent respects scope and prohibited actions.
 
 ---
 
-## 代表的なユースケース
+## Representative Use Cases
 
-### ユースケース 1: Web Bug Bounty
+### Use Case 1: Web Bug Bounty
 
 ```bash
-/scope my-h1-program                  # engagement_type=external, スコープ=example.com
+/scope my-h1-program                  # engagement_type=external, scope=example.com
 /engage example.com
 ```
-→ Recon → Discovery → Hypothesis → Test (Oracle-Refine-PoC) → Report で脆弱性発見 + PoC 生成。
+Runs Recon → Discovery → Hypothesis → Test (Oracle-Refine-PoC) → Report and yields findings + working PoCs.
 
-### ユースケース 2: 社内 AD ペンテスト
+### Use Case 2: Internal AD Pentest
 
 ```bash
-/scope internal-2026q2                 # engagement_type=internal, CIDR 指定
+/scope internal-2026q2                 # engagement_type=internal, CIDR specified
 /engage 192.168.10.0/24 --engagement-type internal
 ```
-→ nmap + SMB/LDAP/Kerberos 列挙 → BloodHound グラフ収集 → Kerberoasting, ADCS 攻撃パス, 強制認証, パスワードポリシー監査 → findings.json にまとめる。
+Runs nmap + SMB/LDAP/Kerberos enumeration → BloodHound graph ingestion → Kerberoasting, ADCS attack paths, forced authentication, password-policy audit → consolidated findings.json.
 
-### ユースケース 3: クラウド構成レビュー (AWS)
+### Use Case 3: Cloud Configuration Review (AWS)
 
 ```bash
 /scope aws-review-2026
 /engage my-aws-account --engagement-type cloud
 ```
-→ `scripts/recon/cloud/aws_enum.sh` で IAM ポリシー, S3 公開設定, セキュリティグループ, Lambda 関数の露出を列挙 → 脆弱設定に対して仮説生成・検証。
+`scripts/recon/cloud/aws_enum.sh` enumerates IAM policies, S3 exposure, security groups, Lambda surface — the framework then generates and verifies hypotheses against vulnerable configurations.
 
-### ユースケース 4: Post-exploit (確認済み finding のインパクト実証)
+### Use Case 4: Post-exploit (Impact Demonstration for a Confirmed Finding)
 
 ```bash
 /post-exploit internal-2026q2 FIND-001
 ```
-→ 確認済み RCE finding に対して、**破壊せず** 内部ネットワーク範囲、到達可能な DB サーバ、アクセス可能な PII データ量を列挙。`scripts/post-exploit/pivot_mapper.sh` で横展開経路を文書化 (実行はしない)。
+Against a confirmed RCE finding, **without destruction** enumerates the reachable internal network, inventories accessible DB servers, and estimates accessible PII volume. `scripts/post-exploit/pivot_mapper.sh` documents lateral paths (without executing them).
 
-### ユースケース 5: コンプライアンス監査 (PCI-DSS)
+### Use Case 5: Compliance Audit (PCI-DSS)
 
 ```bash
 /compliance internal-2026q2 --framework pci-dss
 ```
-→ 発見済み findings を PCI-DSS v4.0 の各 Requirement にマッピング → ギャップ分析レポート出力 (Req 2/6/8/10/11 をカバー)。`--framework all` で OWASP + PCI + NIST + SOC2 を一括。
+Maps existing findings to each PCI-DSS v4.0 Requirement and produces a gap-analysis report (covering Req 2 / 6 / 8 / 10 / 11). Use `--framework all` to cover OWASP + PCI + NIST + SOC 2 in one pass.
 
-### ユースケース 6: LLM アプリのセキュリティテスト
+### Use Case 6: LLM Application Security Testing
 
 ```bash
 /engage chatbot.example.com --engagement-type external
-# discovery-agent が /chat, /complete 等の AI エンドポイントを検出
-# → llm-tester が起動 → prompt_injection_oracle で判定
+# discovery-agent identifies /chat, /complete, etc. as AI endpoints
+# → llm-tester runs → verdict via prompt_injection_oracle
 ```
-→ System Prompt Leak, 間接 injection, ツール悪用を検証。LLM は確率的なので 3 回試行中 2 回以上の再現で confirmed。
+Tests system-prompt leak, indirect injection, and tool abuse. Because LLMs are probabilistic, a confirmed verdict requires ≥ 2 / 3 reproductions.
 
 ---
 
-## クイックスタート
+## Quick Start
 
-### 0. リポジトリをクローンして環境変数を設定
+### 0. Clone and set the project-root environment variable
 
 ```bash
 git clone https://github.com/<user>/bb-hunter.git
 cd bb-hunter
 export BB_HUNTER_ROOT=$(pwd)
 
-# Claude Code でこのディレクトリを開く
-# (シェル起動時に自動設定したい場合は .bashrc / .zshrc に export を追加)
+# Open this directory in Claude Code.
+# To set this automatically in every shell, add the export to ~/.bashrc or ~/.zshrc.
 ```
 
-**重要**: `BB_HUNTER_ROOT` は全てのコマンド/スキル/エージェントが参照するプロジェクトルート環境変数です。未設定だとスクリプトが動作しません。
+**Critical**: `BB_HUNTER_ROOT` is the project-root environment variable referenced by every command, skill, and agent. Scripts will not work if it is unset.
 
-### 1. ツールをインストール
+### 1. Install tools
 
 ```bash
 /install-tools
 ```
-25+ のツールを一括インストール (Web / AD / Infra / Cloud / Post-exploit をカバー — 下の [ツール一覧](#ツール一覧) 参照)。
+Installs 25+ tools in one go (Web / AD / Infra / Cloud / Post-exploit). See [Tool Inventory](#tool-inventory).
 
-### 2. スコープとエンゲージメントを設定
+### 2. Configure scope and engagement
 
 ```bash
 /scope <engagement_id>
 ```
-対象資産, `engagement_type` (external / internal / cloud / full_scope), RoE の prohibited_actions, レートリミット, テストアカウント情報を登録。`hooks/scope-guard.sh` がスコープ外への接続を自動ブロックする。
+Interactively records assets, `engagement_type` (external / internal / cloud / full_scope), RoE's `prohibited_actions`, rate limits, and test-account credentials. `hooks/scope-guard.sh` automatically blocks out-of-scope traffic.
 
-### 3. フル実行
+### 3. Run the full pipeline
 
 ```bash
 /engage <target>
@@ -168,195 +170,197 @@ export BB_HUNTER_ROOT=$(pwd)
 - AD: `/engage 192.168.10.0/24 --engagement-type internal`
 - Cloud: `/engage my-aws-account --engagement-type cloud`
 
-結果は `workspace/programs/<target>/` または `workspace/engagements/<engagement_id>/` に保存される。
+Results are written to `workspace/programs/<target>/` or `workspace/engagements/<engagement_id>/`.
 
-### 4. 個別フェーズ実行 (デバッグや再開用)
+### 4. Individual phases (debugging / resumption)
 
 ```bash
-/recon <target>              # 偵察のみ
-/hypothesis <target>         # 仮説生成のみ (Recon 済み前提)
-/test HYP-001                # 特定仮説のテスト (Oracle-Refine-PoC ループ)
-/report <target>             # レポート生成
-/post-exploit <id> FIND-xxx  # 確認済み finding の Post-exploit
-/compliance <id>             # コンプライアンスマッピング
+/recon <target>              # recon only
+/hypothesis <target>         # hypothesis generation only (expects recon artefacts)
+/test HYP-001                # test a single hypothesis (Oracle-Refine-PoC loop)
+/report <target>             # generate report
+/post-exploit <id> FIND-xxx  # post-exploit a confirmed finding
+/compliance <id>             # compliance mapping
 ```
 
 ---
 
-## アーキテクチャ
+## Architecture
 
-### 全体フロー (`/engage` 実行時)
+### End-to-end flow (`/engage`)
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│ Phase 1: 並列偵察 (engagement_type に応じた 3-4 エージェント同時起動)│
+│ Phase 1: Parallel Reconnaissance (3-4 agents run concurrently,     │
+│          dispatched by engagement_type)                             │
 │                                                                      │
 │   ┌─ recon-agent ────────────────────┐                              │
 │   │   Web:    subdomain→alive→tech   │                              │
-│   │   Infra:  port→service→SSL/TLS    │← 推論 (framework/archetype)│
-│   │   AD:     ad_enum→kerberos_check  │  + cheap verify (pt-verify) │
-│   │   Cloud:  aws/azure/gcp_enum      │                              │
-│   │   LDAP/SMB/SNMP 列挙              │                              │
+│   │   Infra:  port→service→SSL/TLS    │← inference (framework /    │
+│   │   AD:     ad_enum→kerberos_check  │  archetype) + cheap verify │
+│   │   Cloud:  aws/azure/gcp_enum      │  (pt-verify)                │
+│   │   LDAP / SMB / SNMP enumeration   │                              │
 │   └───────────────────────────────────┘                              │
 │                                                                      │
-│   ┌─ discovery-agent (Web 系のみ) ─┐                                │
-│   │   katana → ffuf → JS 解析       │← endpoint_role + precondition│
-│   │   → API spec → GraphQL          │   推論 (pt-verify)            │
+│   ┌─ discovery-agent (Web stacks) ─┐                                │
+│   │   katana → ffuf → JS analysis   │← endpoint_role + precondition│
+│   │   → API spec → GraphQL          │  inference (pt-verify)        │
 │   └─────────────────────────────────┘                                │
 │                                                                      │
 │   ┌─ OSINT (general-purpose) ─────┐                                  │
-│   │   H1 report + CVE + Git漏洩    │                                 │
+│   │   H1 reports + CVE + Git leak  │                                 │
 │   └────────────────────────────────┘                                 │
 └─────────────────────────┬───────────────────────────────────────────┘
                           ↓
 ┌─────────────────────────────────────────────────────────────────────┐
-│ Phase 2: 仮説構築 (hypothesis-agent)                                 │
+│ Phase 2: Hypothesis Construction (hypothesis-agent)                  │
 │                                                                      │
-│   Stage 1:   グローバルサマリー (app archetype / env 判定)           │
-│   Stage 2:   仮説生成 (カテゴリ a-l: Web / AD / Infra / Cloud 横断)  │
-│   Stage 2.5: Preflight Precondition Verifier (pt-verify) ★          │
-│   Stage 3:   優先度計算 (precondition_confidence 乗算)                │
-│   Stage 4:   クロスホスト攻撃チェーン構築                              │
-│   Stage 4.5: Chain Precondition Sanity (pt-verify) ★                │
-│   Stage 5:   テスト計画生成                                            │
-│   Stage 6:   フィードバックループ                                      │
+│   Stage 1:   Global summary (app archetype / env detection)         │
+│   Stage 2:   Hypothesis generation (a–l categories, cross-domain)   │
+│   Stage 2.5: Preflight precondition verifier (pt-verify) ★          │
+│   Stage 3:   Priority calculation (× precondition_confidence)        │
+│   Stage 4:   Cross-host chain construction                          │
+│   Stage 4.5: Chain precondition sanity (pt-verify) ★                │
+│   Stage 5:   Test plan generation                                    │
+│   Stage 6:   Feedback loop                                           │
 └─────────────────────────┬───────────────────────────────────────────┘
                           ↓
 ┌─────────────────────────────────────────────────────────────────────┐
-│ Phase 3: ユーザー承認ゲート                                           │
-│   上位 10 仮説 + 攻撃チェーンを表示 → 承認を待つ                      │
+│ Phase 3: User Approval Gate                                          │
+│   Show top-10 hypotheses + attack chains, wait for approval         │
 └─────────────────────────┬───────────────────────────────────────────┘
                           ↓
 ┌─────────────────────────────────────────────────────────────────────┐
-│ Phase 4: Mythos 流テスト実行 ★★★                                    │
+│ Phase 4: Mythos-style Test Execution ★★★                            │
 │                                                                      │
-│   For each 仮説 (type に応じて tester を dispatch):                  │
-│     ・Web系: idor-tester / injection-tester / auth-tester /          │
-│              advanced-tester / llm-tester                            │
-│     ・Infra/AD/Cloud: infra-tester-agent                             │
+│   For each hypothesis, dispatch a tester by type:                    │
+│     ・Web: idor-tester / injection-tester / auth-tester /            │
+│            advanced-tester / llm-tester                              │
+│     ・Infra / AD / Cloud: infra-tester-agent                         │
 │                                                                      │
-│     1) Preflight gate (cheap HTTP で precondition 確認)              │
-│     2) tester-agent 起動 → test_result.json (probes)                 │
-│     3) pt-oracle: 機械的 boolean 判定                                │
-│        ├─ confirmed → pt-poc へ                                     │
-│        ├─ refuted → defense_analysis 記録                            │
-│        └─ inconclusive → pt-refine ループ                            │
+│     1) Preflight gate (cheap HTTP to verify preconditions)           │
+│     2) Tester agent runs → writes test_result.json (probes)          │
+│     3) pt-oracle: machine-decidable boolean verdict                  │
+│        ├─ confirmed   → pt-poc                                       │
+│        ├─ refuted     → log defense analysis                         │
+│        └─ inconclusive → pt-refine loop                              │
 │            iter 1 (canonical) → iter 2 (encoding)                    │
 │            → iter 3 (bypass) → iter 4 (context switch)              │
-│     4) pt-poc: poc.sh / poc.py / burp.xml / README.md 生成           │
+│     4) pt-poc generates poc.sh / poc.py / burp.xml / README.md       │
 └─────────────────────────┬───────────────────────────────────────────┘
                           ↓
 ┌─────────────────────────────────────────────────────────────────────┐
-│ Phase 4b: Post-exploitation (オプション、/post-exploit で実行)       │
+│ Phase 4b: Post-exploitation (optional, via /post-exploit)            │
 │                                                                      │
-│   確認済み finding に対して:                                          │
-│     ・RCE/SSRF → internal_enum.sh (内部サービス列挙)                 │
-│     ・IDOR/AuthBypass → data_classification.sh (PII 量推定)          │
-│     ・AD 侵害 → pivot_mapper.sh (横展開経路のマッピング、実行なし)    │
-│     ・Linux/Windows → linpeas/winpeas (権限昇格パス)                 │
-│   ※ 破壊禁止・データ取得禁止、文書化のみ                              │
+│   For each confirmed finding:                                        │
+│     ・RCE / SSRF → internal_enum.sh (enumerate internal services)    │
+│     ・IDOR / AuthBypass → data_classification.sh (estimate PII)      │
+│     ・AD compromise → pivot_mapper.sh (map lateral paths, no exec)   │
+│     ・Linux / Windows → linpeas / winpeas (privesc paths)            │
+│   ※ No destruction, no data exfil — documentation only               │
 └─────────────────────────┬───────────────────────────────────────────┘
                           ↓
 ┌─────────────────────────────────────────────────────────────────────┐
-│ Phase 5: レポート生成 (reporter-agent)                                │
-│   findings.json + poc/ → 報告書 draft (H1/Bugcrowd/内部フォーマット)  │
+│ Phase 5: Report Generation (reporter-agent)                          │
+│   findings.json + poc/ → draft report (H1 / Bugcrowd / internal)     │
 └─────────────────────────┬───────────────────────────────────────────┘
                           ↓
 ┌─────────────────────────────────────────────────────────────────────┐
-│ Phase 6: Compliance Mapping (オプション、/compliance で実行)         │
-│   findings → OWASP / PCI-DSS / NIST / SOC2 へマッピング              │
-│   → ギャップ分析レポート (Pass / Partial / Fail / Not Tested)         │
+│ Phase 6: Compliance Mapping (optional, via /compliance)              │
+│   findings → OWASP / PCI-DSS / NIST / SOC2 mapping                   │
+│   → gap-analysis report (Pass / Partial / Fail / Not Tested)         │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
-★ = 本システムの精度向上機構 (下の [3 つの精度向上機構](#3-つの精度向上機構))
+★ = BB Hunter's accuracy-improvement mechanisms (detailed below).
 
-### コンポーネント
+### Components
 
-| 種類 | 数 | 役割 |
-|------|-----|------|
-| **Commands** (`/xxx`) | 12 | ユーザーが直接呼び出すエントリポイント |
-| **Skills** (`pt-xxx`) | 14 | 特定タスク (recon, scanner, infra, compliance, oracle, refine, poc...) を実行する再利用モジュール |
-| **Agents** | 12 | 専門エージェント (recon, discovery, hypothesis, 5 tester, post-exploit, compliance, reporter, infra-tester) |
-| **References** | ~70 | attack patterns, app archetypes, chain templates, oracle 定義, refinement 戦略, PoC テンプレート, コンプライアンス mapping |
-| **Scripts** | ~60 | 各スキル実装 (recon/discovery/hypothesis/scanner/auth/ad/infra/cloud/post-exploit/compliance/oracles/refinement/poc/verify) |
+| Category | Count | Role |
+|----------|-------|------|
+| **Commands** (`/xxx`) | 12 | User-facing entry points |
+| **Skills** (`pt-xxx`) | 14 | Reusable modules for specific tasks (recon, scanner, infra, compliance, oracle, refine, poc, …) |
+| **Agents** | 12 | Specialist agents (recon, discovery, hypothesis, 5 testers, post-exploit, compliance, reporter, infra-tester) |
+| **References** | ~70 | Attack patterns, app archetypes, chain templates, oracle definitions, refinement strategies, PoC templates, compliance mappings |
+| **Scripts** | ~60 | Implementation (recon / discovery / hypothesis / scanner / auth / ad / infra / cloud / post-exploit / compliance / oracles / refinement / poc / verify) |
 
 ---
 
-## 3 つの精度向上機構
+## The Three Accuracy Mechanisms
 
-従来の自動ペンテストは「全部のテンプレを投げる → 誤検知だらけ → 手で取捨選択」だった。bb-hunter は 3 段階の仕組みで精度を上げる。**これらの機構は Web・AD・Infra・Cloud・LLM すべての tester で共通に動作する**。
+Traditional automation is "fire every template → drown in false positives → triage by hand." BB Hunter takes a three-layer approach. **These mechanisms apply uniformly across Web / AD / Infra / Cloud / LLM testers.**
 
-### 機構 1: 段階別仮説-検証ループ (pt-verify)
+### Mechanism 1 — Per-stage Hypothesize-Verify Loop (pt-verify)
 
-各段階 (recon / discovery / hypothesis / test) で **"observe → infer → cheap-verify → verdict"** のサブループを実行。観察データと推論を厳密に分離し、誤推論が下流に伝搬するのを防ぐ。
+Every stage (recon / discovery / hypothesis / test) runs an `observe → infer → cheap-verify → verdict` sub-loop. By strictly separating observation from inference, bad inferences can't leak into downstream stages.
 
 ```
-観察 (alive_hosts.json, endpoints.json, ad_enum.json 等)
+observation (alive_hosts.json, endpoints.json, ad_enum.json, …)
     ↓
-推論 (infer: "これは SaaS マルチテナント" / "このエンドポイントは IDOR 候補" /
-       "このドメインコントローラは Kerberoasting 可能")
+inference   ("this is a multi-tenant SaaS", "this endpoint is an IDOR candidate",
+             "this DC is Kerberoastable")
     ↓
-cheap-verify (既取得データの grep + 軽量 HEAD で真偽確認)
+cheap-verify (grep existing artefacts + at most a lightweight HEAD)
     ↓
 verdict = confirmed / refuted / unknown
 ```
 
-**なぜ重要か**: 誤推論を検出せずに仮説生成に進むと、後のテストで大量の false positive が発生する。cheap verify は既存データに対する regex と 1-2 回の HEAD リクエストのみなので、ほぼコストゼロで精度が大幅に向上する。
+**Why it matters**: if you don't detect bad inferences early, downstream tests waste cycles on false positives. Cheap verify uses only regex over already-captured data plus at most 1–2 HEAD requests, so it costs close to zero but measurably improves accuracy.
 
-### 機構 2: Mythos 流 Crash Oracle (pt-oracle)
+### Mechanism 2 — Mythos-style Crash Oracle (pt-oracle)
 
-**LLM の主観判定を排除**し、全ての脆弱性判定を **機械的 boolean 基準** で下す。これは Mythos が Cybench 100% / CVE-2026-4747 (17 年物 FreeBSD RCE) を自律発見できた最大の理由: 「Address Sanitizer を perfect crash oracle として使う」原則を Web / Infra / AD / Cloud に持ち込んだもの。
+**LLM subjectivity is eliminated**; every vulnerability verdict is decided by **machine-decidable boolean criteria**. This is the single biggest reason Mythos achieved Cybench 100% and autonomously rediscovered CVE-2026-4747 (a 17-year-old FreeBSD RCE) — "use Address Sanitizer as a perfect crash oracle." BB Hunter imports this principle into Web / Infra / AD / Cloud testing.
 
-各脆弱性タイプに対して 3 種類のシグナル定義を持つ:
+Each vulnerability type defines three signal groups:
 
 ```yaml
-required_signals:     # 全て true なら confirmed
+required_signals:     # all true → confirmed
   - evaluator: timing_delta
     criterion: (timing_probe - baseline) in [4000, 7000] ms
   - evaluator: body_grep
     criterion: matches /You have an error in your SQL syntax/
 
-refutation_signals:   # いずれか true なら refuted
+refutation_signals:   # any true → refuted
   - evaluator: http_status
     criterion: status in [403, 406] and body contains "WAF"
 
-inconclusive_signals: # refuted でも confirmed でもない → refine へ
+inconclusive_signals: # neither refuted nor confirmed → refine
   - evaluator: http_status
     criterion: status in [500] and body unclear
 ```
 
-#### Oracle 一覧 (現状)
+#### Shipped oracles
 
-| Vuln Type | Oracle 定義 | 機械的判定の核 |
-|-----------|------------|--------------|
-| IDOR | `oracles/idor_oracle.md` | 他ユーザ固有フィールドの response hash 一致 |
-| SQLi | `oracles/sqli_oracle.md` | timing delta 4-7s AND DB error signature |
-| XSS | `oracles/xss_oracle.md` | canary reflection × executable context (dom_sink) |
-| SSRF | `oracles/ssrf_oracle.md` | OOB callback 着信 (60s 以内) |
-| SSTI | `oracles/ssti_oracle.md` | `{{7*7}}` → 49 OR OOB OR timing |
-| Race | `oracles/race_oracle.md` | N 並列で status=200 が N+1 個以上 |
+| Vuln Type | Oracle File | Core Machine Judgement |
+|-----------|-------------|------------------------|
+| IDOR | `oracles/idor_oracle.md` | Cross-access hash matches victim-only data |
+| SQLi | `oracles/sqli_oracle.md` | 4–7s timing delta AND DB error signature |
+| XSS | `oracles/xss_oracle.md` | Canary reflected in executable DOM context |
+| SSRF | `oracles/ssrf_oracle.md` | OOB callback received within 60s |
+| SSTI | `oracles/ssti_oracle.md` | `{{7*7}}` → 49, OR OOB, OR timing |
+| Race | `oracles/race_oracle.md` | N+1 successes when sending N parallel requests |
 | RCE | `oracles/rce_oracle.md` | OOB + command output in response |
-| Auth Bypass | `oracles/auth_bypass_oracle.md` | protected リソースの status 遷移 (401→200) |
-| Open Redirect | `oracles/open_redirect_oracle.md` | Location header のホスト変化 |
-| LFI | `oracles/lfi_oracle.md` | 既知ファイル signature (passwd, win.ini) |
-| CORS | `oracles/cors_oracle.md` | ACAO 反射 + credentials=true |
-| Prompt Injection | `oracles/prompt_injection_oracle.md` | system prompt leak / canary exfil |
+| Auth Bypass | `oracles/auth_bypass_oracle.md` | Protected-resource status transition (401 → 200) |
+| Open Redirect | `oracles/open_redirect_oracle.md` | Location header host differs from target |
+| LFI | `oracles/lfi_oracle.md` | Known-file signatures (passwd, win.ini) |
+| CORS | `oracles/cors_oracle.md` | Reflected ACAO + credentials=true |
+| Prompt Injection | `oracles/prompt_injection_oracle.md` | System-prompt leak / canary exfil |
 
-#### Infra/AD/Cloud 用 Oracle の例 (今後追加予定)
+#### Infra / AD / Cloud oracles (planned)
 
-現在 `references/oracles/` は Web 系のみ。以下は次リリースで追加予定の判定ロジック:
+`references/oracles/` currently ships Web oracles. The following are slated for the next release:
+
 - **SMB Signing (Infra)**: `SMB signing required = false AND relay attempt succeeded`
 - **Kerberoasting (AD)**: `TGS ticket obtained AND user has SPN AND offline crack succeeds`
 - **ADCS ESC1 (AD)**: `certificate template allows client auth AND subject alternative name controllable`
 - **S3 Public Bucket (Cloud)**: `HTTP 200 on anonymous GET to s3.amazonaws.com/<bucket>/ AND listing XML returned`
 - **AWS IAM Overprivilege (Cloud)**: `AssumeRole from untrusted principal succeeds`
 
-それまでは infra-tester-agent が独自の boolean 判定ロジックを `scripts/infra/*.sh` 内に持つ (例: `smb_signing_check.sh` は netexec の出力を直接 parse)。
+Until then, `infra-tester-agent` keeps its own boolean logic inside `scripts/infra/*.sh` (for example, `smb_signing_check.sh` parses `netexec` output directly).
 
-### 機構 3: Iterative Refine Loop (pt-refine)
+### Mechanism 3 — Iterative Refine Loop (pt-refine)
 
-Oracle が `inconclusive` を返したとき、**1 仮説内で最大 4 回まで payload を進化させて再試行**する。Mythos が「first-attempt で PoC 成功率 83%」を達成した所以はこのループ。
+When the oracle returns `inconclusive`, BB Hunter **evolves the payload up to 4 times within a single hypothesis**. This is why Mythos reached an 83% first-attempt PoC success rate.
 
 ```
 iter 1 (Tier 1: Canonical)
@@ -371,96 +375,96 @@ iter 3 (Tier 3: Filter bypass / polyglot)
     jaVasCript:/*-/*`/*...(polyglot payload)
     → oracle: CONFIRMED ✓
         ↓
-pt-poc で PoC 自動生成 → finding 確定
+pt-poc auto-generates a PoC → finding recorded
 ```
 
-各 tier のルールは `references/refinement_strategies/<vuln_type>_refinement.md` に定義。前 iteration の refutation signal から **次 tier を自動選定** するので、無駄な試行を減らせる (例: `waf_blocks_payload` が検出されたら Tier 2 スキップで Tier 3 へ直行)。
+Each tier's rules live in `references/refinement_strategies/<vuln_type>_refinement.md`. The previous iteration's refutation signal is used to **pick the next tier** — for example, a `waf_blocks_payload` verdict skips Tier 2 and jumps to Tier 3.
 
-### 機構番外: PoC Auto-generation (pt-poc)
+### Bonus Mechanism — PoC Auto-generation (pt-poc)
 
-Confirmed になった仮説は、即座に **4 形式の PoC** を `findings/<FIND-ID>/poc/` に生成:
+Every confirmed hypothesis produces **four files** in `findings/<FIND-ID>/poc/`:
 
-| ファイル | 用途 |
-|---------|------|
-| `poc.sh` | curl ベースの最小再現 (CI で再実行可能) |
-| `poc.py` | Python requests (条件分岐 / timing / OOB 待機) |
-| `burp.xml` | Burp Suite Repeater にインポート可能 |
-| `README.md` | 再現手順 + evidence + 影響評価 + 修正提案 |
+| File | Purpose |
+|------|---------|
+| `poc.sh` | Minimal curl-based reproduction (CI-runnable) |
+| `poc.py` | Python requests (conditional logic / timing / OOB waits) |
+| `burp.xml` | Importable into Burp Suite Repeater |
+| `README.md` | Reproduction steps + evidence + impact + remediation |
 
-Victim の実データは **placeholder (`{VICTIM_USER_ID}` 等)** として残すので、責任ある開示にそのまま使える。
+Victim-specific data is kept as **placeholders (`{VICTIM_USER_ID}`, etc.)** so the PoC is safe to share in a responsible-disclosure report.
 
 ---
 
-## コマンド一覧
+## Command Reference
 
-| コマンド | 説明 | 主なユースケース |
-|---------|------|----------------|
-| `/install-tools` | 25+ のペンテストツールを一括インストール | 初回セットアップ |
-| `/scope <engagement_id>` | エンゲージメント情報を登録 (type=external/internal/cloud/full_scope, RoE, レート制限) | あらゆるエンゲージメント開始前 |
-| `/engage <target>` | フルパイプライン実行 (Recon → Discovery → Hypothesis → Test → Report) | Web BB, AD pentest, クラウドレビュー |
-| `/recon <target>` | 偵察フェーズのみ | 既存データの差分確認 |
-| `/hypothesis <target>` | 仮説構築のみ (Recon 済み前提) | 仮説だけ見直したい |
-| `/test <HYP-ID \| top5 \| chain:CHAIN-001>` | 仮説テスト (Mythos 流 Oracle-Refine-PoC) | 個別検証 / バッチテスト / チェーン検証 |
-| `/post-exploit <eng_id> <FIND-ID>` | 確認済み finding のインパクト実証 | RCE 後の内部列挙, IDOR の PII 量推定, 横展開マッピング |
-| `/compliance <eng_id> [--framework all\|owasp\|pci-dss\|nist\|soc2]` | 発見を各フレームワークにマッピング + ギャップ分析 | 監査レポート作成, PCI 準拠確認 |
-| `/report <target>` | 報告書 draft 生成 (H1/Bugcrowd/内部フォーマット) | Bug Bounty 提出, 業務報告書 |
-| `/status [target]` | 進捗・チェックポイント状態 | 長時間実行の確認 |
-| `/diff <target>` | 前回実行との差分 (新サブドメイン等) | 継続監視 |
-| `/retest <target>` | 過去発見脆弱性の再テスト (修正確認) | 再テスト engagement |
+| Command | Description | Typical use case |
+|---------|-------------|------------------|
+| `/install-tools` | Install 25+ pentest tools in one command | First-time setup |
+| `/scope <engagement_id>` | Register engagement info (type=external/internal/cloud/full_scope, RoE, rate limits) | Before any engagement |
+| `/engage <target>` | Run the full pipeline (Recon → Discovery → Hypothesis → Test → Report) | Web BB, AD pentest, cloud review |
+| `/recon <target>` | Recon phase only | Differential recon |
+| `/hypothesis <target>` | Hypothesis generation only (expects recon artefacts) | Re-run hypothesis with new data |
+| `/test <HYP-ID \| top5 \| chain:CHAIN-001>` | Test a hypothesis (Mythos-style Oracle-Refine-PoC) | Single / batch / chain testing |
+| `/post-exploit <eng_id> <FIND-ID>` | Demonstrate impact of a confirmed finding | Internal enumeration post-RCE, PII sizing post-IDOR, lateral path mapping |
+| `/compliance <eng_id> [--framework all\|owasp\|pci-dss\|nist\|soc2]` | Map findings to a framework + gap analysis | Audit reports, PCI assessments |
+| `/report <target>` | Draft report (H1 / Bugcrowd / internal formats) | Bug Bounty submission, client deliverables |
+| `/status [target]` | Progress / checkpoint state | Long-running verification |
+| `/diff <target>` | Diff vs. previous run (new subdomains, etc.) | Continuous monitoring |
+| `/retest <target>` | Retest previously found vulnerabilities | Fix verification |
 
-### 主要なフラグ
+### Main flags
 
-すべて「デフォルト ON」。オプトアウト用:
+Everything is **on by default**. These flags opt out:
 
-| フラグ | 効果 |
-|-------|------|
-| `--engagement-type <external\|internal\|cloud\|full_scope>` | エンゲージメントタイプを明示指定 (`/engage` 時) |
-| `--no-verify` | 段階別検証ループを全 skip (旧挙動、A/B 比較用) |
-| `--no-refine` | refine loop を tier 1 のみで停止 |
-| `--no-poc` | PoC 自動生成を skip (手動検証のみ) |
-| `--framework <name>` | `/compliance` で特定フレームワークのみ (デフォルトは all) |
+| Flag | Effect |
+|------|--------|
+| `--engagement-type <external\|internal\|cloud\|full_scope>` | Force engagement type on `/engage` |
+| `--no-verify` | Skip every verify sub-loop (legacy behaviour, A/B comparison) |
+| `--no-refine` | Stop the refine loop after Tier 1 |
+| `--no-poc` | Skip PoC auto-generation (manual verification only) |
+| `--framework <name>` | Restrict `/compliance` to a single framework (default is all) |
 
-### 使用例
+### Usage examples
 
 ```bash
-# 基本 (Web)
+# Basic (Web)
 /engage example.com
 
-# 社内 AD 監査
+# Internal AD audit
 /scope internal-2026q2
 /engage 192.168.10.0/24 --engagement-type internal
 
-# クラウド構成レビュー (AWS)
+# Cloud configuration review (AWS)
 /scope aws-review
 /engage my-aws-account --engagement-type cloud
 
-# 検証ループなしで A/B 比較
+# A/B comparison without verification
 /engage example.com --no-verify
 
-# 特定仮説のテスト (PoC 生成なし)
+# Test a single hypothesis (no PoC)
 /test HYP-042 --no-poc
 
-# 上位 5 仮説を一括テスト
+# Batch-test top 5 hypotheses
 /test top5
 
-# 攻撃チェーン実行
+# Execute an attack chain
 /test chain:CHAIN-001
 
-# Post-exploit (confirmed finding のインパクト実証)
+# Demonstrate impact of a confirmed finding
 /post-exploit internal-2026q2 FIND-001
 
-# コンプライアンス監査 (PCI-DSS のみ)
+# Compliance assessment (PCI-DSS only)
 /compliance internal-2026q2 --framework pci-dss
 ```
 
 ---
 
-## ツール一覧
+## Tool Inventory
 
-`/install-tools` で一括導入される 25+ ツールの分類:
+Installed by `/install-tools`:
 
-| カテゴリ | ツール |
-|---------|--------|
+| Category | Tools |
+|----------|-------|
 | **Web pentest** | subfinder, amass, assetfinder, httpx, katana, ffuf, feroxbuster, nuclei, dalfox, sqlmap, arjun, kiterunner, js-snitch, interactsh-client, gowitness |
 | **Active Directory** | enum4linux-ng, impacket, netexec, bloodhound-python, certipy, kerbrute |
 | **Infrastructure** | nmap, naabu, testssl.sh, onesixtyone, snmpwalk |
@@ -471,176 +475,177 @@ Victim の実データは **placeholder (`{VICTIM_USER_ID}` 等)** として残�
 
 ---
 
-## ディレクトリ構成
+## Directory Layout
 
 ```
 bb-hunter/
-├── CLAUDE.md                         # Claude Code の操作ルール (全体ガイドライン)
-├── README.md                         # 本ファイル
-├── bb-automation-design-v3.md        # 設計ドキュメント v3 (3-stage chunking)
-├── bb-automation-design-v4-delta.md  # v4 追加機能 (+11 attack types + AI/LLM)
-├── bb-implementation-blueprint.md    # アーキテクチャ設計書
-├── bb-agent-teams-guide.md           # エージェント連携ガイド
-├── teams.json                        # エージェント編成設定
+├── CLAUDE.md                         # Global Claude Code operating rules
+├── README.md                         # This file
+├── README_JP.md                      # Japanese version
+├── bb-automation-design-v3.md        # Design doc v3 (3-stage chunking)
+├── bb-automation-design-v4-delta.md  # v4 delta (+11 attack types + AI/LLM)
+├── bb-implementation-blueprint.md    # Architecture blueprint
+├── bb-agent-teams-guide.md           # Agent-teams guide
+├── teams.json                        # Agent team configuration
 │
-├── commands/                         # /xxx コマンド定義 (12 コマンド)
+├── commands/                         # /xxx command definitions (12)
 │   ├── engage.md, recon.md, hypothesis.md, test.md, report.md
 │   ├── post-exploit.md, compliance.md, retest.md
 │   └── status.md, diff.md, scope.md, install-tools.md
 │
-├── skills/                           # pt-xxx スキル (14 スキル)
-│   ├── pt-recon.md                   # 偵察 (Web + AD + Infra + Cloud 統合)
-│   ├── pt-discovery.md               # Web コンテンツ発見
-│   ├── pt-hypothesis.md              # 仮説構築
-│   ├── pt-scanner.md                 # Web スキャン系テスト
-│   ├── pt-authtest.md                # 認証系テスト
-│   ├── pt-infra.md                   # AD / Infra / Cloud 統合テスト
-│   ├── pt-post-exploit.md            # ポストエクスプロイト
-│   ├── pt-compliance.md              # コンプライアンスマッピング
-│   ├── pt-verify.md                  # ★ 段階別仮説-検証ループ
-│   ├── pt-oracle.md                  # ★ Crash Oracle 判定
+├── skills/                           # pt-xxx skills (14)
+│   ├── pt-recon.md                   # Recon (Web + AD + Infra + Cloud)
+│   ├── pt-discovery.md               # Web content discovery
+│   ├── pt-hypothesis.md              # Hypothesis construction
+│   ├── pt-scanner.md                 # Web scan-class testing
+│   ├── pt-authtest.md                # Authentication testing
+│   ├── pt-infra.md                   # AD / Infra / Cloud
+│   ├── pt-post-exploit.md            # Post-exploitation
+│   ├── pt-compliance.md              # Compliance mapping
+│   ├── pt-verify.md                  # ★ Per-stage hypothesize-verify
+│   ├── pt-oracle.md                  # ★ Crash Oracle verdict
 │   ├── pt-refine.md                  # ★ Iterative Refine Loop
-│   ├── pt-poc.md                     # ★ PoC 自動生成
-│   ├── pt-tracker.md                 # メトリクス集計
-│   └── pt-reporter.md                # レポート生成
+│   ├── pt-poc.md                     # ★ PoC auto-generation
+│   ├── pt-tracker.md                 # Metrics aggregation
+│   └── pt-reporter.md                # Report generation
 │
-├── agents/                           # 専門エージェント (12 エージェント)
-│   ├── recon-agent.md                # 偵察統括
-│   ├── discovery-agent.md            # Web コンテンツ発見
-│   ├── hypothesis-agent.md           # 6 stage + 2.5/4.5 検証
-│   ├── idor-tester.md                # ← pt-oracle/refine/poc 統合
-│   ├── injection-tester.md           # ← 同上 (XSS/SQLi/SSTI 等)
-│   ├── auth-tester.md                # ← 同上 (OAuth/JWT/SAML)
-│   ├── advanced-tester.md            # ← 同上 (race/cache poison/smuggling)
-│   ├── llm-tester.md                 # ← 同上 (prompt injection)
+├── agents/                           # Specialist agents (12)
+│   ├── recon-agent.md                # Recon orchestration
+│   ├── discovery-agent.md            # Web content discovery
+│   ├── hypothesis-agent.md           # 6 stages + 2.5 / 4.5 verify
+│   ├── idor-tester.md                # ← pt-oracle/refine/poc integrated
+│   ├── injection-tester.md           # ← same (XSS/SQLi/SSTI/…)
+│   ├── auth-tester.md                # ← same (OAuth/JWT/SAML)
+│   ├── advanced-tester.md            # ← same (race / cache poison / smuggling)
+│   ├── llm-tester.md                 # ← same (prompt injection)
 │   ├── infra-tester-agent.md         # AD / Infra / Cloud
-│   ├── post-exploit-agent.md         # インパクト実証
-│   ├── compliance-agent.md           # OWASP/PCI/NIST/SOC2 マッピング
-│   └── reporter-agent.md             # レポート生成
+│   ├── post-exploit-agent.md         # Impact demonstration
+│   ├── compliance-agent.md           # OWASP / PCI / NIST / SOC2 mapping
+│   └── reporter-agent.md             # Report generation
 │
-├── references/                       # 参照データベース
-│   ├── attack_patterns/              # 脆弱性タイプごとの攻撃パターン
-│   ├── app_archetypes/               # アプリ種別 (saas, ecommerce, fintech 等)
-│   ├── chain_templates/              # 攻撃チェーン
-│   ├── ai_llm_patterns/              # LLM 攻撃パターン
-│   ├── oracles/                      # ★ Crash Oracle 定義 (Web 12 type)
-│   ├── refinement_strategies/        # ★ Payload 進化戦略
-│   ├── poc_templates/                # ★ PoC 生成テンプレート
-│   ├── verify/                       # ★ cheap_check 辞書
-│   ├── infra_patterns/               # インフラ系テスト patterns
-│   ├── compliance_mappings/          # OWASP Top 10, PCI-DSS, NIST, SOC2
-│   └── report_templates/             # レポートテンプレート
+├── references/                       # Reference knowledge base
+│   ├── attack_patterns/              # Attack patterns per vuln type
+│   ├── app_archetypes/               # App archetypes (saas, ecommerce, fintech, …)
+│   ├── chain_templates/              # Attack chains
+│   ├── ai_llm_patterns/              # LLM attack patterns
+│   ├── oracles/                      # ★ Crash Oracle definitions (Web, 12 types)
+│   ├── refinement_strategies/        # ★ Payload evolution tiers
+│   ├── poc_templates/                # ★ PoC generation templates
+│   ├── verify/                       # ★ cheap_check dictionary
+│   ├── infra_patterns/               # Infra test patterns
+│   ├── compliance_mappings/          # OWASP / PCI-DSS / NIST / SOC2
+│   └── report_templates/             # Report templates
 │
-├── scripts/                          # 実装スクリプト (領域別に分類)
-│   ├── recon/                        # 偵察 (subdomain/dns/port/tech/cloud/ad/...)
-│   │   ├── ad/                       # AD 列挙 (ad_enum, ad_acl_check, kerberos_check)
-│   │   └── cloud/                    # クラウド列挙 (aws_enum, azure_enum, gcp_enum)
-│   ├── discovery/                    # Web コンテンツ発見
-│   ├── hypothesis/                   # 仮説処理 (priority_calculator, chain_analyzer)
-│   ├── scanner/                      # Web スキャン系 (WAF 検出, OOB 監視)
-│   ├── auth/                         # 認証テスタ 12 種 (OAuth, JWT, SAML, WebSocket, gRPC...)
-│   ├── ad/                           # AD 攻撃 (adcs_check, coerce_check, password_spray, policy_audit)
-│   ├── infra/                        # インフラ監査 (smb_signing, ssl_audit, default_creds, patch_check, mail_security, dns_zone_transfer)
-│   ├── post-exploit/                 # 権限昇格・横展開 (linux/windows_privesc, internal_enum, data_classification, pivot_mapper, token_extraction)
-│   ├── compliance/                   # フレームワークマッピング (owasp, pci_dss, nist, soc2 mapper)
+├── scripts/                          # Implementation scripts (by domain)
+│   ├── recon/                        # Recon (subdomain/dns/port/tech/cloud/ad/…)
+│   │   ├── ad/                       # AD enumeration (ad_enum, ad_acl_check, kerberos_check)
+│   │   └── cloud/                    # Cloud enumeration (aws_enum, azure_enum, gcp_enum)
+│   ├── discovery/                    # Web content discovery
+│   ├── hypothesis/                   # Hypothesis processing (priority_calculator, chain_analyzer)
+│   ├── scanner/                      # Web scanners (WAF detection, OOB monitoring)
+│   ├── auth/                         # 12 authentication testers (OAuth, JWT, SAML, WebSocket, gRPC, …)
+│   ├── ad/                           # AD attacks (adcs_check, coerce_check, password_spray, policy_audit)
+│   ├── infra/                        # Infra audits (smb_signing, ssl_audit, default_creds, patch_check, mail_security, dns_zone_transfer)
+│   ├── post-exploit/                 # Privesc / lateral (linux/windows_privesc, internal_enum, data_classification, pivot_mapper, token_extraction)
+│   ├── compliance/                   # Framework mapping (owasp, pci_dss, nist, soc2 mapper)
 │   ├── oracles/                      # ★ apply_oracle.sh, oracle_runner.py
 │   ├── refinement/                   # ★ refine_loop.sh
 │   ├── poc/                          # ★ generate_poc.sh, placeholder_resolver.py
 │   ├── verify/                       # ★ recon_verify, discovery_verify, preflight_request
-│   ├── tracker/                      # メトリクス (accuracy_report, bounty_analytics, finding_manager)
-│   ├── reporter/                     # レポート生成サポート
-│   ├── pt-common/                    # 共通ユーティリティ (evidence.sh, scope_guard 共通)
-│   └── install/                      # /install-tools の実装
+│   ├── tracker/                      # Metrics (accuracy_report, bounty_analytics, finding_manager)
+│   ├── reporter/                     # Report-generation helpers
+│   ├── pt-common/                    # Shared utilities (evidence.sh, scope_guard commons)
+│   └── install/                      # /install-tools implementation
 │
-├── hooks/                            # Claude Code hook
-│   ├── scope-guard.sh                # スコープ外アクセスを自動ブロック
-│   ├── rate-limiter.sh               # レートリミット強制
-│   └── ...
+├── hooks/                            # Claude Code hooks
+│   ├── scope-guard.sh                # Blocks out-of-scope traffic
+│   ├── rate-limiter.sh               # Enforces rate limiting
+│   └── …
 │
-└── workspace/                        # 実行結果 (gitignore 対象)
-    ├── programs/<domain>/            # Web BB 用 (Recon → Discovery → Hypothesis → Test → Report)
-    ├── engagements/<engagement_id>/  # 契約型エンゲージメント (Internal/Cloud/AD + Post-exploit + Compliance)
+└── workspace/                        # Execution results (gitignored)
+    ├── programs/<domain>/            # Web BB (Recon → Discovery → Hypothesis → Test → Report)
+    ├── engagements/<engagement_id>/  # Contract engagements (Internal / Cloud / AD + Post-exploit + Compliance)
     └── metrics/
-        └── hypothesis_accuracy.json  # 全メトリクス (後述)
+        └── hypothesis_accuracy.json  # Central metrics store (see below)
 ```
 
-★ = Mythos 模倣で新規追加された部分
+★ = Introduced as part of the Mythos-style pipeline.
 
 ---
 
-## メトリクスと精度計測
+## Metrics & Calibration
 
-`workspace/metrics/hypothesis_accuracy.json` が中央メトリクスストア。以下のセクションを持つ:
+`workspace/metrics/hypothesis_accuracy.json` is the central metrics store. Sections:
 
-### 基本メトリクス
+### Baseline counters
 - `total_hypotheses`, `total_confirmed`, `total_rejected`, `overall_accuracy`
 
-### 脆弱性タイプ別精度 (`by_type`)
+### Per-vuln-type accuracy (`by_type`)
 ```json
 "idor": {
   "total": 42, "confirmed": 12, "rejected": 25,
   "accuracy": 0.320,
   "avg_predicted_confidence": 0.65,
-  "calibration_gap": -0.33,    // 過信度 (predicted 65%, actual 32%)
+  "calibration_gap": -0.33,    // overconfidence (predicted 65%, actual 32%)
   "trend": "improving"
 }
 ```
 
-### アプリ種別精度 (`by_app_type`)
-SaaS / Ecommerce / Fintech / AI Integrated 等、archetype ごとの命中率。
+### Per-archetype accuracy (`by_app_type`)
+SaaS / Ecommerce / Fintech / AI-Integrated, etc.
 
-### 段階別精度 (`by_stage`, `by_inference_class`)
-「精度が低いのは偵察の推論ミスか、仮説生成のミスか、テスト設計ミスか?」を切り分け可能:
+### Per-stage / per-inference-class (`by_stage`, `by_inference_class`)
+Pinpoints whether accuracy loss is in recon inference, hypothesis generation, or test design:
 ```json
 "by_inference_class": {
-  "archetype":     {"accuracy": 0.85},  // archetype 判定は概ね正確
-  "framework":     {"accuracy": 0.70},  // framework 判定はまあまあ
-  "endpoint_role": {"accuracy": 0.60},  // endpoint 分類に改善余地
-  "precondition":  {"accuracy": 0.45}   // precondition 設定が甘い
+  "archetype":     {"accuracy": 0.85},  // archetype calls are mostly correct
+  "framework":     {"accuracy": 0.70},  // framework detection is decent
+  "endpoint_role": {"accuracy": 0.60},  // endpoint classification could improve
+  "precondition":  {"accuracy": 0.45}   // precondition assumptions are weak
 }
 ```
 
-### Oracle メトリクス (`oracle_metrics`)
+### Oracle metrics (`oracle_metrics`)
 ```json
 "by_vuln_type": {
   "idor": {"oracle_applied": 12, "confirmed": 4, "refuted": 7, "inconclusive": 1}
 }
 ```
 
-### Refinement メトリクス — Mythos 相当指標
+### Refinement metrics — Mythos-equivalent KPI
 ```json
 "xss": {
   "total_hypotheses_refined": 8,
-  "confirmed_at_iter_1": 3,     // Tier 1 canonical で confirm = "first-attempt"
+  "confirmed_at_iter_1": 3,     // Tier 1 canonical confirm = "first-attempt"
   "confirmed_at_iter_2": 2,
   "confirmed_at_iter_3": 1,
   "refuted_after_all_tiers": 2,
   "avg_iterations_to_confirm": 1.67
 }
 ```
-`confirmed_at_iter_1 / total_hypotheses_refined` が **Mythos の「first-attempt 83%」相当指標**。
+`confirmed_at_iter_1 / total_hypotheses_refined` is BB Hunter's proxy for **Mythos' "first-attempt 83%" metric**.
 
-### Preflight 削減メトリクス
+### Preflight savings (`preflight_savings`)
 ```json
 "preflight_savings": {
   "total_hypotheses": 45,
-  "preflight_rejected": 18,    // 40% が事前検証で除外 → tester 起動せず
+  "preflight_rejected": 18,    // 40% rejected by preflight → tester never started
   "full_tester_avoided_requests_estimate": 900
 }
 ```
 
-### PoC メトリクス
+### PoC metrics (`poc_metrics`)
 ```json
 "poc_metrics": {"total_generated": 12, "by_vuln_type": {"idor": 4, "xss": 3, "ssrf": 2}}
 ```
 
-### メトリクス閲覧
+### Viewing the metrics
 
 ```bash
-# 全体レポート
+# Full report
 bash scripts/verify/accuracy_tracker_granular.sh report
 
-# 脆弱性タイプ別の詳細
+# Per-type detail
 bash scripts/tracker/accuracy_report.sh
 ```
 
@@ -648,103 +653,103 @@ bash scripts/tracker/accuracy_report.sh
 
 ## FAQ
 
-### Q1. Web 以外で使える? AD / Cloud / 社内ネットワークは?
+### Q1. Can I use it beyond Web? AD / Cloud / internal networks?
 
-**はい、全部使えます。**
-- **AD ペンテスト**: `/scope internal-xxx` で `engagement_type=internal` を設定 → `/engage <cidr>` で nmap + BloodHound + Kerberoasting + ADCS 攻撃パス検証まで自動
-- **クラウドレビュー**: `engagement_type=cloud` で AWS/Azure/GCP 列挙 + 公開バケット + IAM 設定確認
-- **社内ネットワーク監査**: `infra-tester-agent` が SMB signing, LDAP signing, SSL/TLS, デフォルトクレデンシャル, パッチレベルをチェック
-- **LLM アプリテスト**: AI endpoint が検出されると `llm-tester` が自動起動
+**Yes — all of them.**
+- **AD pentest**: `/scope internal-xxx` with `engagement_type=internal` → `/engage <cidr>` runs nmap + BloodHound + Kerberoasting + ADCS attack-path verification automatically.
+- **Cloud review**: `engagement_type=cloud` enumerates AWS / Azure / GCP + public buckets + IAM review.
+- **Internal network audit**: `infra-tester-agent` covers SMB signing, LDAP signing, SSL/TLS, default credentials, and patch level.
+- **LLM application testing**: the moment an AI endpoint is detected, `llm-tester` activates.
 
-詳細は [代表的なユースケース](#代表的なユースケース) を参照。
+See [Representative Use Cases](#representative-use-cases).
 
-### Q2. `engagement_type` の選び方
+### Q2. How do I pick `engagement_type`?
 
-| タイプ | 用途 | 主に動くスキル |
-|-------|------|---------------|
-| `external` | Web Bug Bounty, 外部公開資産の監査 | pt-recon (Web), pt-discovery, pt-scanner, pt-authtest |
-| `internal` | 社内 ネットワーク監査, AD ペンテスト | pt-infra (AD/SMB/LDAP), pt-recon (nmap), pt-post-exploit |
-| `cloud` | AWS/Azure/GCP 構成レビュー | pt-infra (cloud_enum), pt-recon (cloud assets) |
-| `full_scope` | 総合ペンテスト (external + internal + cloud) | 上記全て |
+| Type | Intended use | Main skills engaged |
+|------|--------------|---------------------|
+| `external` | Web Bug Bounty, external-asset audit | pt-recon (Web), pt-discovery, pt-scanner, pt-authtest |
+| `internal` | Corporate network audit, AD pentest | pt-infra (AD/SMB/LDAP), pt-recon (nmap), pt-post-exploit |
+| `cloud` | AWS / Azure / GCP review | pt-infra (cloud_enum), pt-recon (cloud assets) |
+| `full_scope` | All of the above combined | everything |
 
-`/scope <id>` 実行時に対話的に選択される。
+`/scope <id>` prompts interactively.
 
-### Q3. なぜ「仮説駆動」が重要なのか?
+### Q3. Why "hypothesis-driven"?
 
-従来の自動スキャナー (nuclei, Burp Scanner 等) は全テンプレを端から投げるので、同じ脆弱性を多数のハンターが重複発見する ("duplication risk")。仮説駆動 = まず「このアプリの文脈ならこういう脆弱性が隠れていそう」と推論してから狙い撃ちするので、**他ハンターが見逃した脆弱性** に辿り着ける確率が上がる。bb-hunter では `duplication_risk` を `priority_score` に組み込んでいる。
+Conventional scanners (nuclei, Burp Scanner, etc.) fire every template, so different hunters keep finding the same issues ("duplication risk"). A hypothesis-driven approach asks "given this app's context, what vulnerabilities are most likely hiding?" and then targets those — you're more likely to catch what other hunters missed. BB Hunter folds `duplication_risk` directly into `priority_score`.
 
-### Q4. `--no-verify` / `--no-refine` / `--no-poc` はいつ使う?
+### Q4. When to use `--no-verify` / `--no-refine` / `--no-poc`?
 
-- **A/B 比較**: 旧挙動と新挙動を同じターゲットで走らせて精度差を測る
-- **高速デバッグ**: 仮説生成まで見たいだけ (テスト不要) のときは refine/poc を切ると速い
-- **責任ある開示テスト**: 本番ターゲットで不用意に PoC を自動生成したくないときは `--no-poc`
+- **A/B comparison**: run old and new modes on the same target and measure the accuracy delta.
+- **Fast debugging**: if you only want the hypothesis output, disabling refine / poc is faster.
+- **Responsible testing**: to avoid auto-generating PoCs on a live target, use `--no-poc`.
 
-### Q5. Mythos 模倣はどこまでできているのか?
+### Q5. How close is this to Mythos?
 
-| Mythos 特性 | 実装状況 |
-|------------|----------|
-| 機械的 crash oracle (ASan 相当) | ✅ Web 12 vuln type (Infra/AD/Cloud は今後追加) |
-| Iterative refine loop (read→adjust→retry) | ✅ 4 tier × 最大 4 iter |
-| PoC auto-generation | ✅ 4 形式同時生成 (sh/py/xml/md) |
-| 再現可能 verdict (決定論的) | ✅ 同 input で同 output |
-| False positive 抑制 | ✅ `false_positive_guards` 必須通過 |
-| メトリクス (first-attempt rate) | ✅ `confirmed_at_iter_1` を集計 |
-| **ソースコード分析** | ❌ 現在 blackbox のみ (将来の OSS 依存分析で追加予定) |
-| **Docker sandbox PoC 実行** | ❌ 現在 HTTP ベースのみ (Phase C で検討) |
+| Mythos capability | BB Hunter status |
+|-------------------|------------------|
+| Machine-decidable crash oracle (ASan-equivalent) | ✅ 12 Web vuln types (Infra / AD / Cloud in the pipeline) |
+| Iterative refine loop (read → adjust → retry) | ✅ 4 tiers × max 4 iterations |
+| PoC auto-generation | ✅ 4 formats simultaneously (sh/py/xml/md) |
+| Deterministic verdicts | ✅ Same input → same output |
+| False-positive suppression | ✅ `false_positive_guards` always gate confirmation |
+| Metrics (first-attempt rate) | ✅ `confirmed_at_iter_1` tracked |
+| **Source-code analysis** | ❌ Black-box only today (OSS-dep analysis planned) |
+| **Docker-sandbox PoC execution** | ❌ HTTP-only today (evaluated for Phase C) |
 
-Note: 現状 Oracle 定義は Web 偏重。Infra (SMB/LDAP/SSL) / AD (Kerberoasting/ADCS) / Cloud (S3/IAM) も次リリースで追加予定。それまでは `infra-tester-agent` が独自の boolean 判定を個別スクリプト内に持つ。
+Note: the oracle set is currently Web-leaning. Infra (SMB/LDAP/SSL), AD (Kerberoasting/ADCS), Cloud (S3/IAM) oracles are next. Until then, `infra-tester-agent` keeps its own boolean logic in individual scripts.
 
-### Q6. どの Oracle 定義がもっとも成熟しているか?
+### Q6. Which oracle is the most mature?
 
-1. **IDOR** (`oracles/idor_oracle.md`) — 2 アカウント設計が汎用的に機能
-2. **SSRF** (`oracles/ssrf_oracle.md`) — Interactsh OOB は false positive がほぼゼロ
-3. **SQLi** (`oracles/sqli_oracle.md`) — timing delta 4-7s + DB signature 複合判定
+1. **IDOR** (`oracles/idor_oracle.md`) — the two-account design generalises well
+2. **SSRF** (`oracles/ssrf_oracle.md`) — Interactsh OOB has near-zero false positives
+3. **SQLi** (`oracles/sqli_oracle.md`) — combined 4–7s timing delta + DB signature
 
-LLM が確率的なので `prompt_injection_oracle.md` は 3/5 再現性判定を入れるなど工夫。
+Because LLMs are probabilistic, `prompt_injection_oracle.md` uses a 3/5 reproducibility threshold.
 
-### Q7. エラーで止まったときの復旧方法
+### Q7. How do I recover when a phase fails?
 
-各フェーズは `checkpoint.log` を書いているので、`/engage <target> --resume` で中断点から再開可能。個別スクリプトは `workspace/<engagements\|programs>/<id>/<phase>/checkpoint.log` を確認して該当ステップから再実行。
+Every phase writes `checkpoint.log`, so `/engage <target> --resume` picks up from the failure point. For individual scripts, inspect `workspace/<engagements|programs>/<id>/<phase>/checkpoint.log` and rerun from the relevant step.
 
-### Q8. 新しい脆弱性タイプを追加したい
+### Q8. How do I add a new vulnerability type?
 
-最小 4 ファイルで追加できる:
-1. `references/oracles/<type>_oracle.md` — Crash Oracle 定義
-2. `references/refinement_strategies/<type>_refinement.md` — Tier 1-4 の payload
-3. `references/poc_templates/<type>_poc.md` — 4 形式のテンプレート
-4. `scripts/oracles/oracle_runner.py` の `EVALUATORS` dict に `eval_<type>` 関数
+Four files and you're done:
+1. `references/oracles/<type>_oracle.md` — Crash Oracle definition
+2. `references/refinement_strategies/<type>_refinement.md` — Tier 1–4 payloads
+3. `references/poc_templates/<type>_poc.md` — 4-format template
+4. Add `eval_<type>` to the `EVALUATORS` dict in `scripts/oracles/oracle_runner.py`
 
-既存の `idor_oracle.md` などを参考に定義すれば、他は全て自動で連携する。
+Model it after the existing `idor_oracle.md` — everything else wires itself in automatically.
 
-### Q9. スコープ外にアクセスしないか心配
+### Q9. What about accidentally hitting out-of-scope hosts?
 
-全ての HTTP・SMB・LDAP リクエストは `hooks/scope-guard.sh` を通る。スコープ外ホストへの接続は自動ブロック + 警告。`engagement.json` の `rules_of_engagement.prohibited_actions` も全エージェントで遵守される (例: "no DoS", "no production data exfil")。
+Every HTTP / SMB / LDAP request goes through `hooks/scope-guard.sh`. Out-of-scope traffic is blocked and logged. `engagement.json`'s `rules_of_engagement.prohibited_actions` (e.g. "no DoS", "no production data exfil") is also **strictly enforced by every agent**.
 
-### Q10. レートリミットは?
+### Q10. What about rate limiting?
 
-デフォルト 10 req/sec、adaptive mode (429 検出で自動減速)。仮説間に 3-5 秒のウェイト挿入。`engagement.json` で上書き可能。
-
----
-
-## ライセンス・免責
-
-- 本ツールは **書面で明示的な認可を得たスコープ内** でのみ使用すること
-- 各エンゲージメントタイプで必須の認可:
-  - **Web Bug Bounty**: Bug Bounty プログラムの規約・スコープ遵守
-  - **社内ペンテスト / AD 監査**: **書面の業務委託契約 + RoE (Rules of Engagement) 文書**
-  - **クラウドレビュー**: クラウドアカウント所有者の書面承認 + AWS/Azure/GCP の脆弱性テストポリシー遵守
-- `engagement.json` の `rules_of_engagement.prohibited_actions` (例: DoS, 本番データ破壊, 実データ exfil) は **全エージェントで厳格に遵守** される
-- 発見した脆弱性は **責任ある開示 (Coordinated Disclosure)** を行うこと
-- 本ツールの使用により生じた損害について作者は責任を負わない
+Default is 10 req/s with adaptive mode (auto-slow on 429). A 3–5s wait is inserted between hypotheses. Override per engagement in `engagement.json`.
 
 ---
 
-## 参考資料
+## License & Disclaimer
 
-- `CLAUDE.md` — Claude Code 全体ガイドライン
-- `bb-automation-design-v3.md` — 3-stage chunking アーキテクチャ
-- `bb-automation-design-v4-delta.md` — v4 追加機能 (+11 attack types + AI/LLM)
-- `bb-implementation-blueprint.md` — Subagent + Hook + Skill 設計
-- `bb-agent-teams-guide.md` — エージェント連携パターン
-- [Claude Mythos Preview (red.anthropic.com)](https://red.anthropic.com/2026/mythos-preview/) — 本システムの精度向上機構の参考元
-- [Project Glasswing](https://www.anthropic.com/glasswing) — Mythos の配布形態
+- Use this tool **only within scopes you have explicit written authorisation to test**.
+- Required authorisation per engagement type:
+  - **Web Bug Bounty**: follow the program's rules and scope
+  - **Internal / AD pentest**: **signed contract + written Rules of Engagement (RoE)**
+  - **Cloud review**: written consent from the account owner plus compliance with the relevant AWS / Azure / GCP penetration-testing policy
+- `engagement.json`'s `rules_of_engagement.prohibited_actions` (e.g. DoS, prod-data destruction, real exfil) are **strictly honoured by every agent**.
+- Disclose any findings through **Coordinated Disclosure**.
+- The authors assume no liability for harm caused by use of this software.
+
+---
+
+## References
+
+- `CLAUDE.md` — Global Claude Code operating rules
+- `bb-automation-design-v3.md` — 3-stage chunking architecture
+- `bb-automation-design-v4-delta.md` — v4 delta (+11 attack types + AI/LLM)
+- `bb-implementation-blueprint.md` — Subagent + Hook + Skill design
+- `bb-agent-teams-guide.md` — Agent-teams patterns
+- [Claude Mythos Preview (red.anthropic.com)](https://red.anthropic.com/2026/mythos-preview/) — origin of the accuracy-improvement mechanisms
+- [Project Glasswing](https://www.anthropic.com/glasswing) — Mythos distribution
