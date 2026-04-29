@@ -1,0 +1,1015 @@
+{
+  "schema_version": "1.0",
+  "description": "bb-hunter vulnerability type registry. Single source of truth for which vuln types exist, what artifacts (attack_pattern / oracle / refinement / poc) are expected, and what their pipeline-completion status is. Read by skills/pt-hypothesis.md (Stage 2) and agents/hypothesis-agent.md. Validated/updated by scripts/hypothesis/validate_registry.sh.",
+  "generated_at": "2026-04-29T09:40:05Z",
+  "validation_summary": {
+    "total_types": 34,
+    "complete": 8,
+    "partial": 25,
+    "planned": 1,
+    "orphan_files": []
+  },
+  "categories_meta": {
+    "a": "IDOR / Broken Access Control",
+    "b": "Business Logic / Race Condition",
+    "c": "Authentication Flow (OAuth/JWT/SAML/MFA)",
+    "d": "SSRF / External Request",
+    "e": "Injection (XSS/SQLi/SSTI/RCE/LFI)",
+    "f": "ORM Leaking",
+    "g": "Parser Differential / HTTP Smuggling / HTTP/2 / Unicode",
+    "h": "XS-Leak",
+    "i": "AI/LLM Prompt Injection",
+    "j": "Framework-Specific",
+    "k": "Cloud Misconfiguration / Cache Poison / CORS / Open Redirect",
+    "l": "WebSocket / GraphQL / Modern Protocol",
+    "m": "Supply Chain / Dependency"
+  },
+  "vuln_types": {
+    "idor": {
+      "label": "IDOR / Broken Access Control",
+      "hypothesis_category": "a",
+      "owasp": [
+        "A01:2021"
+      ],
+      "cwe": [
+        "CWE-639",
+        "CWE-862",
+        "CWE-863"
+      ],
+      "severity_default": "high",
+      "tester_agent": "idor-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/idor_patterns.md",
+        "oracle": "references/oracles/idor_oracle.md",
+        "refinement": "references/refinement_strategies/idor_refinement.md",
+        "poc": "references/poc_templates/idor_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": true,
+        "refinement": true,
+        "poc": true
+      },
+      "completion_score": 1.0,
+      "status": "complete",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "business_logic": {
+      "label": "Business Logic Flaws",
+      "hypothesis_category": "b",
+      "owasp": [
+        "A04:2021"
+      ],
+      "cwe": [
+        "CWE-840",
+        "CWE-841"
+      ],
+      "severity_default": "high",
+      "tester_agent": "advanced-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/business_logic_patterns.md",
+        "oracle": "references/oracles/business_logic_oracle.md",
+        "refinement": "references/refinement_strategies/business_logic_refinement.md",
+        "poc": "references/poc_templates/business_logic_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": true,
+        "refinement": true,
+        "poc": true
+      },
+      "completion_score": 1.0,
+      "status": "complete",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "race_condition": {
+      "label": "Race Condition / TOCTOU",
+      "hypothesis_category": "b",
+      "owasp": [
+        "A04:2021"
+      ],
+      "cwe": [
+        "CWE-362",
+        "CWE-367"
+      ],
+      "severity_default": "high",
+      "tester_agent": "advanced-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/race_condition_patterns.md",
+        "oracle": "references/oracles/race_oracle.md",
+        "refinement": "references/refinement_strategies/race_refinement.md",
+        "poc": "references/poc_templates/race_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": true,
+        "refinement": true,
+        "poc": true
+      },
+      "completion_score": 1.0,
+      "status": "complete",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "oauth_jwt": {
+      "label": "OAuth / JWT Authentication Flaws",
+      "hypothesis_category": "c",
+      "owasp": [
+        "A07:2021"
+      ],
+      "cwe": [
+        "CWE-287",
+        "CWE-345"
+      ],
+      "severity_default": "high",
+      "tester_agent": "auth-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/oauth_jwt_patterns.md",
+        "oracle": "references/oracles/oauth_jwt_oracle.md",
+        "refinement": "references/refinement_strategies/oauth_jwt_refinement.md",
+        "poc": "references/poc_templates/oauth_jwt_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": true,
+        "refinement": true,
+        "poc": true
+      },
+      "completion_score": 1.0,
+      "status": "complete",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "saml": {
+      "label": "SAML Authentication Bypass",
+      "hypothesis_category": "c",
+      "owasp": [
+        "A07:2021"
+      ],
+      "cwe": [
+        "CWE-347"
+      ],
+      "severity_default": "high",
+      "tester_agent": "auth-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/saml_attack_patterns.md",
+        "oracle": "references/oracles/saml_oracle.md",
+        "refinement": "references/refinement_strategies/saml_refinement.md",
+        "poc": "references/poc_templates/saml_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": true,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.5,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "auth_bypass": {
+      "label": "Generic Authentication / Authorization Bypass",
+      "hypothesis_category": "c",
+      "owasp": [
+        "A01:2021",
+        "A07:2021"
+      ],
+      "cwe": [
+        "CWE-287",
+        "CWE-863"
+      ],
+      "severity_default": "high",
+      "tester_agent": "auth-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/authz_bypass_patterns.md",
+        "oracle": "references/oracles/auth_bypass_oracle.md",
+        "refinement": "references/refinement_strategies/auth_bypass_refinement.md",
+        "poc": "references/poc_templates/auth_bypass_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": true,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.5,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "ssrf": {
+      "label": "Server-Side Request Forgery",
+      "hypothesis_category": "d",
+      "owasp": [
+        "A10:2021"
+      ],
+      "cwe": [
+        "CWE-918"
+      ],
+      "severity_default": "critical",
+      "tester_agent": "advanced-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/ssrf_patterns.md",
+        "oracle": "references/oracles/ssrf_oracle.md",
+        "refinement": "references/refinement_strategies/ssrf_refinement.md",
+        "poc": "references/poc_templates/ssrf_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": true,
+        "refinement": true,
+        "poc": true
+      },
+      "completion_score": 1.0,
+      "status": "complete",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "xss": {
+      "label": "Cross-Site Scripting",
+      "hypothesis_category": "e",
+      "owasp": [
+        "A03:2021"
+      ],
+      "cwe": [
+        "CWE-79"
+      ],
+      "severity_default": "medium",
+      "tester_agent": "injection-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/injection_patterns.md",
+        "oracle": "references/oracles/xss_oracle.md",
+        "refinement": "references/refinement_strategies/xss_refinement.md",
+        "poc": "references/poc_templates/xss_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": true,
+        "refinement": true,
+        "poc": true
+      },
+      "completion_score": 1.0,
+      "status": "complete",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "sqli": {
+      "label": "SQL Injection",
+      "hypothesis_category": "e",
+      "owasp": [
+        "A03:2021"
+      ],
+      "cwe": [
+        "CWE-89"
+      ],
+      "severity_default": "high",
+      "tester_agent": "injection-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/injection_patterns.md",
+        "oracle": "references/oracles/sqli_oracle.md",
+        "refinement": "references/refinement_strategies/sqli_refinement.md",
+        "poc": "references/poc_templates/sqli_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": true,
+        "refinement": true,
+        "poc": true
+      },
+      "completion_score": 1.0,
+      "status": "complete",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "ssti": {
+      "label": "Server-Side Template Injection",
+      "hypothesis_category": "e",
+      "owasp": [
+        "A03:2021"
+      ],
+      "cwe": [
+        "CWE-94",
+        "CWE-1336"
+      ],
+      "severity_default": "critical",
+      "tester_agent": "injection-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/blind_ssti_patterns.md",
+        "oracle": "references/oracles/ssti_oracle.md",
+        "refinement": "references/refinement_strategies/ssti_refinement.md",
+        "poc": "references/poc_templates/ssti_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": true,
+        "refinement": true,
+        "poc": false
+      },
+      "completion_score": 0.75,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "rce": {
+      "label": "Remote Code Execution",
+      "hypothesis_category": "e",
+      "owasp": [
+        "A03:2021"
+      ],
+      "cwe": [
+        "CWE-77",
+        "CWE-78",
+        "CWE-94"
+      ],
+      "severity_default": "critical",
+      "tester_agent": "injection-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/rce_patterns.md",
+        "oracle": "references/oracles/rce_oracle.md",
+        "refinement": "references/refinement_strategies/rce_refinement.md",
+        "poc": "references/poc_templates/rce_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": false,
+        "oracle": true,
+        "refinement": true,
+        "poc": false
+      },
+      "completion_score": 0.5,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "lfi": {
+      "label": "Local File Inclusion / Path Traversal",
+      "hypothesis_category": "e",
+      "owasp": [
+        "A01:2021"
+      ],
+      "cwe": [
+        "CWE-22",
+        "CWE-98"
+      ],
+      "severity_default": "high",
+      "tester_agent": "injection-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/lfi_patterns.md",
+        "oracle": "references/oracles/lfi_oracle.md",
+        "refinement": "references/refinement_strategies/lfi_refinement.md",
+        "poc": "references/poc_templates/lfi_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": false,
+        "oracle": true,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.25,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "orm_leak": {
+      "label": "ORM Leaking / Mass Assignment",
+      "hypothesis_category": "f",
+      "owasp": [
+        "A03:2021",
+        "A04:2021"
+      ],
+      "cwe": [
+        "CWE-915"
+      ],
+      "severity_default": "high",
+      "tester_agent": "advanced-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/orm_leak_patterns.md",
+        "oracle": "references/oracles/orm_leak_oracle.md",
+        "refinement": "references/refinement_strategies/orm_leak_refinement.md",
+        "poc": "references/poc_templates/orm_leak_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": false,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.25,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "parser_differential": {
+      "label": "Parser Differential",
+      "hypothesis_category": "g",
+      "owasp": [
+        "A05:2021"
+      ],
+      "cwe": [
+        "CWE-436"
+      ],
+      "severity_default": "medium",
+      "tester_agent": "advanced-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/parser_differential_patterns.md",
+        "oracle": "references/oracles/parser_differential_oracle.md",
+        "refinement": "references/refinement_strategies/parser_differential_refinement.md",
+        "poc": "references/poc_templates/parser_differential_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": false,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.25,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "smuggling": {
+      "label": "HTTP Request Smuggling",
+      "hypothesis_category": "g",
+      "owasp": [
+        "A05:2021"
+      ],
+      "cwe": [
+        "CWE-444"
+      ],
+      "severity_default": "high",
+      "tester_agent": "advanced-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/smuggling_patterns.md",
+        "oracle": "references/oracles/smuggling_oracle.md",
+        "refinement": "references/refinement_strategies/smuggling_refinement.md",
+        "poc": "references/poc_templates/smuggling_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": true,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.5,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "http2": {
+      "label": "HTTP/2 Specific (Single-Packet Race / Rapid Reset)",
+      "hypothesis_category": "g",
+      "owasp": [
+        "A04:2021",
+        "A05:2021"
+      ],
+      "cwe": [
+        "CWE-400"
+      ],
+      "severity_default": "high",
+      "tester_agent": "advanced-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/http2_patterns.md",
+        "oracle": "references/oracles/http2_oracle.md",
+        "refinement": "references/refinement_strategies/http2_refinement.md",
+        "poc": "references/poc_templates/http2_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": false,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.25,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "unicode_normalization": {
+      "label": "Unicode Normalization Bypass",
+      "hypothesis_category": "g",
+      "owasp": [
+        "A03:2021"
+      ],
+      "cwe": [
+        "CWE-176"
+      ],
+      "severity_default": "medium",
+      "tester_agent": "advanced-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/unicode_normalization_patterns.md",
+        "oracle": "references/oracles/unicode_normalization_oracle.md",
+        "refinement": "references/refinement_strategies/unicode_normalization_refinement.md",
+        "poc": "references/poc_templates/unicode_normalization_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": false,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.25,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "xs_leak": {
+      "label": "XS-Leak",
+      "hypothesis_category": "h",
+      "owasp": [
+        "A01:2021"
+      ],
+      "cwe": [
+        "CWE-203"
+      ],
+      "severity_default": "medium",
+      "tester_agent": "advanced-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/xs_leak_patterns.md",
+        "oracle": "references/oracles/xs_leak_oracle.md",
+        "refinement": "references/refinement_strategies/xs_leak_refinement.md",
+        "poc": "references/poc_templates/xs_leak_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": false,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.25,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "prompt_injection": {
+      "label": "AI/LLM Prompt Injection (direct + indirect)",
+      "hypothesis_category": "i",
+      "owasp": [
+        "LLM01:2025"
+      ],
+      "cwe": [
+        "CWE-1039"
+      ],
+      "severity_default": "high",
+      "tester_agent": "llm-tester",
+      "artifacts": {
+        "attack_pattern": "references/ai_llm_patterns/prompt_injection.md",
+        "oracle": "references/oracles/prompt_injection_oracle.md",
+        "refinement": "references/refinement_strategies/prompt_injection_refinement.md",
+        "poc": "references/poc_templates/prompt_injection_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": true,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.5,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "system_prompt_leak": {
+      "label": "AI/LLM System Prompt Leak",
+      "hypothesis_category": "i",
+      "owasp": [
+        "LLM07:2025"
+      ],
+      "cwe": [
+        "CWE-200"
+      ],
+      "severity_default": "medium",
+      "tester_agent": "llm-tester",
+      "artifacts": {
+        "attack_pattern": "references/ai_llm_patterns/system_prompt_leak.md",
+        "oracle": "references/oracles/system_prompt_leak_oracle.md",
+        "refinement": "references/refinement_strategies/system_prompt_leak_refinement.md",
+        "poc": "references/poc_templates/system_prompt_leak_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": false,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.25,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "tool_abuse": {
+      "label": "AI/LLM Tool/Function Abuse",
+      "hypothesis_category": "i",
+      "owasp": [
+        "LLM06:2025"
+      ],
+      "cwe": [
+        "CWE-863"
+      ],
+      "severity_default": "high",
+      "tester_agent": "llm-tester",
+      "artifacts": {
+        "attack_pattern": "references/ai_llm_patterns/tool_abuse.md",
+        "oracle": "references/oracles/tool_abuse_oracle.md",
+        "refinement": "references/refinement_strategies/tool_abuse_refinement.md",
+        "poc": "references/poc_templates/tool_abuse_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": false,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.25,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "rag_poisoning": {
+      "label": "AI/LLM RAG / Vector Store Poisoning",
+      "hypothesis_category": "i",
+      "owasp": [
+        "LLM04:2025"
+      ],
+      "cwe": [
+        "CWE-1039"
+      ],
+      "severity_default": "high",
+      "tester_agent": "llm-tester",
+      "artifacts": {
+        "attack_pattern": "references/ai_llm_patterns/rag_poisoning.md",
+        "oracle": "references/oracles/rag_poisoning_oracle.md",
+        "refinement": "references/refinement_strategies/rag_poisoning_refinement.md",
+        "poc": "references/poc_templates/rag_poisoning_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": false,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.25,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "mcp_poisoning": {
+      "label": "AI/LLM MCP Server / Tool Poisoning",
+      "hypothesis_category": "i",
+      "owasp": [
+        "LLM06:2025"
+      ],
+      "cwe": [
+        "CWE-829",
+        "CWE-1039"
+      ],
+      "severity_default": "critical",
+      "tester_agent": "llm-tester",
+      "artifacts": {
+        "attack_pattern": "references/ai_llm_patterns/mcp_poisoning.md",
+        "oracle": "references/oracles/mcp_poisoning_oracle.md",
+        "refinement": "references/refinement_strategies/mcp_poisoning_refinement.md",
+        "poc": "references/poc_templates/mcp_poisoning_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": false,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.25,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "insecure_output": {
+      "label": "AI/LLM Insecure Output Handling",
+      "hypothesis_category": "i",
+      "owasp": [
+        "LLM02:2025",
+        "LLM05:2025"
+      ],
+      "cwe": [
+        "CWE-79",
+        "CWE-94"
+      ],
+      "severity_default": "high",
+      "tester_agent": "llm-tester",
+      "artifacts": {
+        "attack_pattern": "references/ai_llm_patterns/insecure_output.md",
+        "oracle": "references/oracles/insecure_output_oracle.md",
+        "refinement": "references/refinement_strategies/insecure_output_refinement.md",
+        "poc": "references/poc_templates/insecure_output_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": false,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.25,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "framework_specific": {
+      "label": "Framework-Specific (Next.js / Spring / Rails / Laravel / Express)",
+      "hypothesis_category": "j",
+      "owasp": [
+        "A05:2021",
+        "A06:2021"
+      ],
+      "cwe": [
+        "CWE-1188"
+      ],
+      "severity_default": "medium",
+      "tester_agent": "advanced-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/framework_specific_patterns.md",
+        "oracle": "references/oracles/framework_specific_oracle.md",
+        "refinement": "references/refinement_strategies/framework_specific_refinement.md",
+        "poc": "references/poc_templates/framework_specific_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": false,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.25,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "soapwn_dotnet": {
+      "label": ".NET / SOAP / SoapWn Patterns",
+      "hypothesis_category": "j",
+      "owasp": [
+        "A03:2021",
+        "A05:2021"
+      ],
+      "cwe": [
+        "CWE-611",
+        "CWE-91"
+      ],
+      "severity_default": "high",
+      "tester_agent": "advanced-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/soapwn_dotnet_patterns.md",
+        "oracle": "references/oracles/soapwn_dotnet_oracle.md",
+        "refinement": "references/refinement_strategies/soapwn_dotnet_refinement.md",
+        "poc": "references/poc_templates/soapwn_dotnet_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": false,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.25,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "cloud_misconfig": {
+      "label": "Cloud Misconfiguration",
+      "hypothesis_category": "k",
+      "owasp": [
+        "A05:2021"
+      ],
+      "cwe": [
+        "CWE-1004"
+      ],
+      "severity_default": "high",
+      "tester_agent": "advanced-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/cloud_misconfig_patterns.md",
+        "oracle": "references/oracles/cloud_misconfig_oracle.md",
+        "refinement": "references/refinement_strategies/cloud_misconfig_refinement.md",
+        "poc": "references/poc_templates/cloud_misconfig_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": true,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.5,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "cache_poison": {
+      "label": "Web Cache Poisoning / Deception",
+      "hypothesis_category": "k",
+      "owasp": [
+        "A05:2021"
+      ],
+      "cwe": [
+        "CWE-444"
+      ],
+      "severity_default": "high",
+      "tester_agent": "advanced-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/cache_poison_patterns.md",
+        "oracle": "references/oracles/cache_poison_oracle.md",
+        "refinement": "references/refinement_strategies/cache_poison_refinement.md",
+        "poc": "references/poc_templates/cache_poison_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": true,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.5,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "cors": {
+      "label": "CORS Misconfiguration",
+      "hypothesis_category": "k",
+      "owasp": [
+        "A05:2021"
+      ],
+      "cwe": [
+        "CWE-942",
+        "CWE-346"
+      ],
+      "severity_default": "medium",
+      "tester_agent": "advanced-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/cors_patterns.md",
+        "oracle": "references/oracles/cors_oracle.md",
+        "refinement": "references/refinement_strategies/cors_refinement.md",
+        "poc": "references/poc_templates/cors_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": false,
+        "oracle": true,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.25,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "open_redirect": {
+      "label": "Open Redirect",
+      "hypothesis_category": "k",
+      "owasp": [
+        "A05:2021"
+      ],
+      "cwe": [
+        "CWE-601"
+      ],
+      "severity_default": "low",
+      "tester_agent": "advanced-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/open_redirect_patterns.md",
+        "oracle": "references/oracles/open_redirect_oracle.md",
+        "refinement": "references/refinement_strategies/open_redirect_refinement.md",
+        "poc": "references/poc_templates/open_redirect_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": false,
+        "oracle": true,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.25,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "websocket": {
+      "label": "WebSocket Authentication / Authorization",
+      "hypothesis_category": "l",
+      "owasp": [
+        "A01:2021",
+        "A07:2021"
+      ],
+      "cwe": [
+        "CWE-345",
+        "CWE-863"
+      ],
+      "severity_default": "medium",
+      "tester_agent": "auth-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/websocket_patterns.md",
+        "oracle": "references/oracles/websocket_oracle.md",
+        "refinement": "references/refinement_strategies/websocket_refinement.md",
+        "poc": "references/poc_templates/websocket_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": false,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.25,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "graphql": {
+      "label": "GraphQL Specific (Introspection / Batching / Alias Overload)",
+      "hypothesis_category": "l",
+      "owasp": [
+        "A01:2021",
+        "A04:2021",
+        "A05:2021"
+      ],
+      "cwe": [
+        "CWE-200",
+        "CWE-770"
+      ],
+      "severity_default": "medium",
+      "tester_agent": "advanced-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/graphql_patterns.md",
+        "oracle": "references/oracles/graphql_oracle.md",
+        "refinement": "references/refinement_strategies/graphql_refinement.md",
+        "poc": "references/poc_templates/graphql_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": true,
+        "refinement": true,
+        "poc": true
+      },
+      "completion_score": 1.0,
+      "status": "complete",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "supply_chain": {
+      "label": "Supply Chain / Dependency Confusion",
+      "hypothesis_category": "m",
+      "owasp": [
+        "A06:2021",
+        "A08:2021"
+      ],
+      "cwe": [
+        "CWE-1357",
+        "CWE-829"
+      ],
+      "severity_default": "high",
+      "tester_agent": "advanced-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/supply_chain_patterns.md",
+        "oracle": "references/oracles/supply_chain_oracle.md",
+        "refinement": "references/refinement_strategies/supply_chain_refinement.md",
+        "poc": "references/poc_templates/supply_chain_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": true,
+        "oracle": true,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.5,
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    },
+    "prototype_pollution": {
+      "label": "JavaScript Prototype Pollution",
+      "hypothesis_category": "j",
+      "owasp": [
+        "A03:2021"
+      ],
+      "cwe": [
+        "CWE-1321"
+      ],
+      "severity_default": "high",
+      "tester_agent": "advanced-tester",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/prototype_pollution_patterns.md",
+        "oracle": "references/oracles/prototype_pollution_oracle.md",
+        "refinement": "references/refinement_strategies/prototype_pollution_refinement.md",
+        "poc": "references/poc_templates/prototype_pollution_poc.md"
+      },
+      "artifacts_present": {
+        "attack_pattern": false,
+        "oracle": false,
+        "refinement": false,
+        "poc": false
+      },
+      "completion_score": 0.0,
+      "status": "planned",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
+    }
+  },
+  "maturity_summary": {
+    "validated": 0,
+    "developing": 0,
+    "noisy": 0,
+    "baseline": 34,
+    "last_evaluated_at": "2026-04-29T06:12:30Z"
+  }
+}

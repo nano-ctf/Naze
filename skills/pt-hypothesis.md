@@ -49,23 +49,49 @@ Stage 2 では絶対に複数ホストのデータを同時にコンテキスト
 
 ## 参照ファイルマッピング
 
-### attack_patterns/ (仮説カテゴリごとの参照)
+### Vuln Type Registry (Single Source of Truth)
 
-| カテゴリ | 参照ファイル |
-|---------|------------|
-| a) IDOR / Broken Access Control | `references/attack_patterns/idor_patterns.md` |
-| b) ビジネスロジック | `references/attack_patterns/business_logic_patterns.md` |
-| c) 認証フロー (OAuth) | `references/attack_patterns/oauth_patterns.md` |
-| c) 認証フロー (JWT) | `references/attack_patterns/jwt_patterns.md` |
-| d) SSRF | `references/attack_patterns/ssrf_patterns.md` |
-| e) インジェクション | `references/attack_patterns/injection_patterns.md` |
-| f) ORM Leaking | `references/attack_patterns/orm_leak_patterns.md` |
-| g) Parser Differentials | (推論ルール内蔵) |
-| h) XS-Leak | (推論ルール内蔵) |
-| i) AI/LLM | `references/ai_llm_patterns/` |
-| j) フレームワーク固有 | (テクノロジースタックに応じて動的選択) |
-| k) SAML | (推論ルール内蔵) |
-| l) Blind SSTI | (推論ルール内蔵) |
+**`references/vuln_registry.json`** が全 vuln type と artifact path を保持する。Stage 2 ではこの registry を読み込み、`status` (complete / partial / planned) を確認した上で attack_pattern を参照する。**ハードコードされた a-l 一覧を持たない**。
+
+```bash
+# 全 vuln type の status を一覧表示
+bash "$PROJECT_ROOT/scripts/hypothesis/validate_registry.sh" --json
+```
+
+registry の各 entry が持つ情報:
+
+```json
+{
+  "vuln_types": {
+    "<type_slug>": {
+      "label": "...",
+      "hypothesis_category": "a-m",  // 大カテゴリ (categories_meta 参照)
+      "owasp": ["A01:2021"],
+      "severity_default": "high|medium|low|critical",
+      "tester_agent": "idor-tester|injection-tester|...",
+      "artifacts": {
+        "attack_pattern": "references/attack_patterns/<type>_patterns.md",
+        "oracle": "references/oracles/<type>_oracle.md",
+        "refinement": "references/refinement_strategies/<type>_refinement.md",
+        "poc": "references/poc_templates/<type>_poc.md"
+      },
+      "artifacts_present": { ... },     // validate_registry.sh が更新
+      "completion_score": 0.0-1.0,
+      "status": "complete|partial|planned"
+    }
+  }
+}
+```
+
+**Stage 2 での registry 利用ルール**:
+- `status == complete` の type は **Mythos pipeline 全段 (oracle / refinement / poc) が機能する** ので最優先で仮説生成
+- `status == partial` の type は仮説は生成できるが、欠けている artifact (oracle 等) の段で fallback 動作 (LLM verdict / 既存 generic template) になる旨を仮説 metadata に記録
+- `status == planned` の type は仮説生成しない (skill 起動時 warning)
+
+**新 vuln type 追加手順** (拡張性):
+1. `references/vuln_registry.json` の `vuln_types` に entry 追加
+2. `references/attack_patterns/<type>_patterns.md` 等 4 artifact を作成 (順次 OK)
+3. `bash scripts/hypothesis/validate_registry.sh` 実行 → status が自動更新
 
 ### app_archetypes/ (Stage 1 でアプリ種別に応じて選択)
 
@@ -93,6 +119,8 @@ Stage 2 では絶対に複数ホストのデータを同時にコンテキスト
 | ファイル | 用途 |
 |---------|------|
 | `workspace/metrics/hypothesis_accuracy.json` | 仮説タイプ別の的中率・calibration_gap・trend |
+| `workspace/metrics/domains/<domain>/learning_context.json` | per-domain confirmed 履歴 + learned payload features (Stage 1 で読込) |
+| `workspace/metrics/cross_domain_evasion.json` | vuln_type 別 marker 出現頻度 (Stage 3 priority 補正で利用) |
 
 ---
 
@@ -100,7 +128,7 @@ Stage 2 では絶対に複数ホストのデータを同時にコンテキスト
 
 ### Stage 1: グローバルサマリー生成
 
-**入力**: `alive_hosts.json` + `tech_stack.json` (軽量データのみ、合計 ~15KB)
+**入力**: `alive_hosts.json` + `tech_stack.json` (軽量データのみ、合計 ~15KB) + per-domain learning_context (もしあれば、~5KB)
 
 **処理**:
 1. 全ホストを俯瞰し、アプリケーション種別を判定する
@@ -113,6 +141,33 @@ Stage 2 では絶対に複数ホストのデータを同時にコンテキスト
    - 低: 静的アセット、CDN、ステータスページ
    - ホスト数 > 10 → トップ10に絞る
 3. テクノロジースタックから初期の攻撃仮説メモを生成する
+4. **Recon の vuln_priors.json をロード** (Phase 6.1 — tech-stack-driven prior)
+   ```python
+   priors_path = f"workspace/programs/{domain}/recon/vuln_priors.json"
+   if os.path.exists(priors_path):
+       priors = json.load(open(priors_path))
+       app_summary["vuln_priors"] = {p["vuln_type"]: p for p in priors.get("priors", [])}
+   ```
+   `recon/infer_vuln_priors.sh` (Step 12) が tech stack / inferences / open ports から事前算出
+5. **過去エンゲージから学習データをロード** (Phase 4 — learning loop read 側)
+   ```python
+   import re
+   safe_domain = re.sub(r"[^a-zA-Z0-9._-]", "_", domain)
+   ctx_path = f"workspace/metrics/domains/{safe_domain}/learning_context.json"
+   if os.path.exists(ctx_path):
+       ctx = json.load(open(ctx_path))
+       app_summary["learning_context"] = {
+           "previously_confirmed_types": list(ctx.get("learned_payload_features", {}).keys()),
+           "winning_markers_per_type": ctx.get("learned_payload_features", {}),
+           "confirmed_endpoint_patterns": [
+               f["request_summary"]["url_pattern"]
+               for f in ctx.get("confirmed_findings", [])
+               if f.get("request_summary", {}).get("url_pattern")
+           ],
+       }
+   ```
+   `learning_context.json` は `scripts/hypothesis/extract_evasion.sh` (Phase 3) が confirmed finding ごとに書き込む。
+   このデータは Stage 2 の relevance scoring と Stage 3 priority に伝播する
 
 **出力**: `app_summary.json` (~2KB)
 
@@ -132,74 +187,41 @@ Stage 2 では絶対に複数ホストのデータを同時にコンテキスト
 
 **エンドポイント > 100件の場合**: URLの第2-3セグメントで機能グループに分割し、グループ単位で仮説生成 → マージ
 
-**仮説カテゴリ (a-l)**:
+**仮説カテゴリ (registry-driven)**:
 
-#### a) IDOR / Broken Access Control
-- IDパラメータの特定 (パス、クエリ、ボディ)
-- ID形式評価: 数値連番 (confidence +0.15) > slug (+0.10) > UUID (漏洩確認必要)
-- メソッド別severity: GET=medium, PUT/DELETE=high-critical
-- ネストされたリソースは外側/内側/両方の3パターンをテスト
-- 他エンドポイントからのID漏洩を照合
+Stage 2 開始時に `references/vuln_registry.json` を読み込み、各 vuln type について:
 
-#### b) ビジネスロジック (レースコンディション含む)
-- 状態変更エンドポイント (POST/PUT/PATCH/DELETE) を列挙
-- 金銭操作キーワード: coupon, credit, balance, transfer, withdraw, purchase, checkout
-- ワークフロー分析: ステップ省略、順序入れ替え、途中脱落
-- 数値境界: 負数、0、小数、巨大数
-- HTTP/2 single-packet による二重実行
+1. **`status` を確認**:
+   - `complete` → 通常通り仮説生成、Mythos pipeline (oracle / refine / poc) 全段使用可
+   - `partial` → 仮説生成可。欠ける artifact (例: oracle 不在) は `pipeline_gaps[]` に記録 → tester は LLM verdict に fallback
+   - `planned` → スキップ (artifact が未整備のため信頼できる仮説生成不可)
+2. **`artifacts.attack_pattern` を参照** して category 固有の推論ルールを読み込む
+3. **`hypothesis_category`** で大分類グルーピングし、ホスト・エンドポイントとの relevance を評価
+4. **`severity_default`** を仮説の `severity_estimate` のベースラインに使用
+5. **`tester_agent`** を仮説の `test_plan.dispatch_tester` に格納 (Stage 5 で利用)
+6. **`maturity` を読み baseline confidence を補正** (Phase 4.5)
+   - `validated` → confidence_raw += 0.10
+   - `noisy` → confidence_raw -= 0.20
+   - `developing` / `baseline` → 0
+7. **Stage 1 の `app_summary.learning_context` を反映** (Phase 4.3)
+   - vuln_type が `previously_confirmed_types` に含まれる → confidence_raw += 0.10 (per-domain で実証済み)
+   - endpoint pattern が `confirmed_endpoint_patterns` にマッチ → relevance score += 0.15
+8. **Stage 1 の `app_summary.vuln_priors` を反映** (Phase 6.1 — tech-stack prior)
+   - registry の vuln_type に対応する prior が存在 → `relevance += prior.score * 0.30` (上限 +0.30)
+   - prior.score < 0.20 の type は **Stage 2 で skip 候補** (時間節約、ただし `--no-skip` で強制実行可能)
+   - prior 不在の type は中立 (= 既存 relevance scoring を変更しない)
 
-#### c) 認証フロー
-- パスワードリセット: トークン推測可能性、Host header injection
-- OAuth: state 欠如、redirect_uri 検証不備、scope 昇格
-- JWT: alg:none、RS256→HS256、kid injection、クレーム改竄
-- MFA: ステップ省略、レスポンス改竄、バックアップコードブルートフォース
+**categories_meta** (registry の同名 field 参照): 大分類は `a` (IDOR) 〜 `m` (Supply Chain) で拡張可能。新カテゴリ追加は registry の `categories_meta` に 1 行追加するだけ。
 
-#### d) SSRF / 外部リクエスト
-- URL受取パラメータ: url, callback, webhook, image_url, import_url, feed_url
-- 機能別: URLプレビュー、ファイルインポート、Webhook設定、PDF生成
-- クラウドメタデータ: 169.254.169.254, metadata.google.internal
+**推論ルール本体は attack_pattern ファイル側に置く**。本 skill には category 別の推論ロジックを書かない (= ハードコード排除)。例えば IDOR は `references/attack_patterns/idor_patterns.md` を読んで「ID 形式評価」「メソッド別 severity」などの規則を取得する。
 
-#### e) インジェクション (XSS, SQLi, SSTI)
-- XSS: 反射点の位置 (HTML/属性/JS/URL) でペイロード決定、CSP バイパス評価
-- SQLi: DB操作パラメータ (search, filter, sort, id)、エラーメッセージ分析
-- SSTI: テンプレート処理エンドポイント (メール、PDF、プレビュー)
+**spirit**: 「仮説 a-l」のような skill 内固定 enum を持たず、registry を回す。完全に動的な extensibility — 新 vuln type を `vuln_registry.json` に追加 + artifact 4 ファイルを新設すれば自動的に Stage 2 で生成対象になる。
 
-#### f) ORM Leaking
-- フィルタ/ソートAPI: filter[field], where[field], sort, order_by
-- ORM推定: テクノロジースタックから (Sequelize, Prisma, Django ORM, ActiveRecord)
-- 隠しフィールド推定: password_hash, role, is_admin, api_key
-- ブーリアンベース抽出: filter[field][startsWith]=a
-
-#### g) Parser Differentials
-- リバースプロキシ vs アプリのパス解釈差異
-- Content-Type 不一致
-- ダブルエンコーディング
-
-#### h) XS-Leak
-- 認証状態でレスポンスが変化するエンドポイント
-- ステータスコード差異 (200 vs 404)
-- タイミング/サイズ差異のサイドチャネル
-
-#### i) AI/LLM プロンプトインジェクション
-- AI機能: チャットボット、テキスト生成、画像分析、コード生成
-- システムプロンプト漏洩、権限外操作誘導、データ抽出
-- 間接プロンプトインジェクション (メール、Webページ、アップロードファイル)
-
-#### j) フレームワーク固有脆弱性
-- Next.js: Server Actions CSRF、middleware bypass
-- Spring: Actuator、SpEL injection
-- Rails: Strong Parameters バイパス
-- Laravel: Debug mode、.env 漏洩
-- Express: Prototype pollution
-
-#### k) SAML 認証バイパス
-- XML Signature Wrapping
-- コメントインジェクション
-- 署名なしアサーション受理
-
-#### l) Blind SSTI
-- レスポンスに結果が表示されないSSTI
-- 時間ベース、OOB (Interactsh)、エラーベースの検出
+**仮説 metadata に必須記録**:
+- `vuln_type` (registry の slug、例: `idor`, `business_logic`)
+- `pipeline_status` (`complete` / `partial`)
+- `pipeline_gaps[]` (status==partial の場合、欠落 artifact 一覧)
+- `tester_agent` (registry の `tester_agent`)
 
 ---
 
@@ -228,17 +250,21 @@ fi
 
 ### Stage 3: 優先度計算
 
-**計算式**:
+**計算式** (Phase 4 で marker_evidence_boost と maturity_adjustment を追加):
 ```
 priority_score = (confidence × 0.20
                + severity_estimate × 0.25
                + bounty_estimate × 0.15
                + (1 - duplication_risk) × 0.20
-               + accuracy_adjustment × 0.20)
+               + accuracy_adjustment × 0.18
+               + marker_evidence_boost × 0.02)         # Phase 4.4 (cross-domain learning)
                × precondition_confidence
+
+# baseline confidence は registry の maturity を反映 (Phase 4.5)
+confidence = confidence_raw + maturity_adjustment + calibration_correction
 ```
 
-**precondition_confidence (新規乗算項)** — Stage 2.5 の結果から算出:
+**precondition_confidence (Stage 2.5 由来)**:
 - `preflight_verdict == "refuted"` → 0.0 (仮説自動除外)
 - `preflight_verdict == "preconditions_confirmed"` → 1.0
 - `preflight_verdict == "preconditions_unknown"` → 0.5 (required preconditions の verdict 構成による)
@@ -257,6 +283,28 @@ priority_score = (confidence × 0.20
 **accuracy_adjustment**: `by_type[type].accuracy` (10件未満なら 0.50)
 
 **calibration_gap 補正**: |gap| > 0.30 → confidence += gap * 0.5
+
+**marker_evidence_boost (Phase 4.4 — cross-domain learning から)**:
+```python
+# workspace/metrics/cross_domain_evasion.json を参照
+cross = json.load(open("workspace/metrics/cross_domain_evasion.json"))
+vt_data = cross.get("by_vuln_type", {}).get(vuln_type, {})
+total_confirmed = vt_data.get("total_confirmed", 0)
+if total_confirmed >= 3:
+    # 同 vuln_type が他 target でも確認されており、信頼度高い
+    max_marker_freq = max(vt_data.get("markers_seen", {}).values(), default=0)
+    marker_evidence_boost = min(0.15, max_marker_freq * 0.02)
+else:
+    marker_evidence_boost = 0   # データ不足 (false positive 防止のため中立)
+```
+
+**maturity_adjustment (Phase 4.5 — registry の `maturity` から)**:
+- `validated` (total >= 5 AND accuracy >= 0.40) → +0.10
+- `developing` (total >= 1) → 0.0
+- `noisy` (total >= 20 AND accuracy < 0.10) → -0.20
+- `baseline` (no data) → 0.0
+
+`maturity` field は `scripts/hypothesis/update_registry_maturity.sh` が月次で更新する
 
 ---
 
@@ -290,19 +338,73 @@ priority_score 上位の仮説に対して具体的なテスト計画を生成:
 
 ---
 
-### Stage 6: フィードバックループ
+### Stage 6: フィードバックループ (closed-loop learning)
 
-テスト結果に基づく仮説更新:
+Stage 6 は**計測** (accuracy 集計) **+ 学習** (確認済み所見の知識化) **+ 横展開** (類似仮説生成) の 3 軸で動作する。
 
-- **confirmed**: finding 記録 → チェーン探索 → 類似エンドポイントに追加仮説 → `by_type[type].confirmed++`
-- **rejected**: 原因分析 (防御メカニズム → バイパス仮説 / 前提誤り → 記録 / テスト不十分 → 再テスト) → `by_type[type].rejected++`
-- **partial**: 条件絞り込み → 再テスト仮説 → `by_type[type].partial++`
+#### 6-A: メトリクス更新 (既存)
 
-精度メトリクス更新:
-- accuracy 再計算: confirmed / (confirmed + rejected)
-- calibration_gap 再計算: accuracy - avg_predicted_confidence
+- accuracy 再計算: `confirmed / (confirmed + rejected)`
+- calibration_gap 再計算: `accuracy - avg_predicted_confidence`
 - trend 判定: 直近10件の accuracy と全体 accuracy を比較
-- insights 自動生成: accuracy < 0.10 → 警告、gap < -0.30 → confidence 下方修正推奨
+- insights 自動生成: `accuracy < 0.10` → 警告、`|gap| > 0.30` → confidence 補正推奨
+
+#### 6-B: 確認所見からの学習抽出 (新)
+
+confirmed 仮説 1 件に対して以下を **必ず** 実行 (拡張性: registry の vuln_type に依存しない汎用処理):
+
+```bash
+bash "$PROJECT_ROOT/scripts/hypothesis/extract_evasion.sh" \
+  --finding-id "$FIND_ID" \
+  --vuln-type "$VULN_TYPE" \
+  --domain "$DOMAIN" \
+  --oracle-result "$ORACLE_OUT" \
+  --test-result "$TEST_OUT"
+```
+
+このスクリプトは:
+1. 勝った probe を識別 (`attacker_cross_access`, `claim_tamper_probe` 等)
+2. 評価マーカー (`double_url_encoding`, `alg_none_jwt`, `kid_path_traversal` 等) を正規表現で抽出
+3. `references/refinement_strategies/<vuln_type>_refinement.md` に Tier 3 hint を追記 (idempotent)
+4. `workspace/metrics/domains/<domain>/learning_context.json` に per-domain 学習を記録
+5. `workspace/metrics/cross_domain_evasion.json` に anonymized cross-domain 統計を更新
+
+**結果**: 同じ vuln type が次回出現したとき、Stage 2 で `learned_payload_features` を読んで baseline confidence を 0.05-0.15 持ち上げる。同じドメインを再エンゲージするときは `learning_context.json` の confirmed 履歴を Stage 1 でロードして payload 候補を skip / 優先順位調整。
+
+#### 6-C: 横展開 — 類似エンドポイントへの仮説伝播 (新)
+
+```bash
+bash "$PROJECT_ROOT/scripts/hypothesis/infer_related.sh" \
+  --finding-id "$FIND_ID" \
+  --vuln-type "$VULN_TYPE" \
+  --domain "$DOMAIN" \
+  --hypothesis "$HYP_JSON"
+```
+
+スクリプトは:
+1. confirmed 仮説の endpoint を normalize (`/api/users/123` → `/api/users/{id}`)
+2. discovery の全 endpoint から同 pattern depth + `{id}` 含むものを抽出
+3. 各候補に対して関連仮説を生成 (`source: infer_related`, baseline confidence +0.15)
+4. `workspace/programs/<domain>/hypotheses/related/<finding_id>.json` に保存
+
+これらは次回 Stage 5 (test plan) で自動取り込み。「IDOR 1 件確認 → 同 domain の他 30 endpoint に対する追加仮説」が無料で生成される。
+
+#### 6-D: rejected 仮説のバイパス仮説生成
+
+rejected 時:
+- 原因が「防御メカニズム」(WAF / role check / signature 検証) → 同 vuln_type の Tier 3 / 4 を bypass 仮説として再発行
+- 原因が「前提誤り」(precondition refuted) → registry の preconditions を更新
+- 原因が「テスト不十分」(coverage gap) → 同 endpoint で別 probe (例: 別 method, 別 header) を試す再テスト仮説
+
+#### 6-E: registry status feedback
+
+各 vuln_type について `oracle_metrics.by_vuln_type[type].confirmed` が一定数以上 (例: 5 件) になり、かつ accuracy > 0.4 を維持したら:
+- registry の該当 entry に `maturity: "validated"` flag を付与
+- Stage 2 で baseline confidence +0.10 (= 検証済みの type は信頼度高い)
+
+逆に `accuracy < 0.10 over 20 runs` の type は:
+- registry に `maturity: "noisy"` を付与
+- Stage 2 で baseline confidence -0.20 (= 偽陽性が多いので慎重に)
 
 ---
 

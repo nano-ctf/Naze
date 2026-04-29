@@ -295,6 +295,34 @@ gap > +0.3 : 過小評価 → 確信度スコアを上方修正
 
 pt-tracker は **統合レポート生成時** に `accuracy_tracker_granular.sh report` を呼び出し、段階別メトリクスを可視化する責務を持つ。
 
+### Closed-loop Learning メトリクス (Phase 3)
+
+bb-hunter の学習ループは confirmed finding から自動的に「学習資産」を生成する。pt-tracker はこれらの管理者:
+
+| ファイル | 内容 | 生成元 |
+|---------|------|-------|
+| `workspace/metrics/cross_domain_evasion.json` | vuln_type 別の bypass marker 出現頻度 (anonymized) | `scripts/hypothesis/extract_evasion.sh` |
+| `workspace/metrics/domains/<domain>/learning_context.json` | per-domain confirmed 履歴 + learned payload features | 同上 |
+| `workspace/programs/<domain>/hypotheses/related/<finding_id>.json` | 横展開された関連仮説 | `scripts/hypothesis/infer_related.sh` |
+| `references/refinement_strategies/<vuln_type>_refinement.md` の `<!-- learned-evasion:* -->` ブロック | Tier 3 hint として永続化された bypass payload | 同上 (extract_evasion) |
+
+**運用ルール**:
+- confirmed verdict が出たら **必ず** Stage 6-B (extract_evasion) と 6-C (infer_related) を実行
+- 月次レポートでは `cross_domain_evasion.json` の marker 上位を可視化し「最も効くバイパス手法トレンド」として記録
+- per-domain の `learning_context.json` は次回 `/engage` 開始時に Stage 1 で読み込まれる
+
+### Vuln Type Registry 連携
+
+`references/vuln_registry.json` の各 type について以下の **maturity** を pt-tracker が決定する:
+
+| maturity | 条件 | Stage 2 への影響 |
+|----------|------|-----------------|
+| `validated` | confirmed >= 5 件 AND accuracy > 0.4 | baseline confidence +0.10 |
+| `developing` | confirmed 1-4 件 OR データ不足 | 補正なし (中立) |
+| `noisy` | accuracy < 0.10 over 20 runs | baseline confidence -0.20 |
+
+maturity 更新スクリプト (`scripts/hypothesis/update_registry_maturity.sh`) は月次で実行 (将来実装)。現時点では accuracy_tracker.sh の `report` 出力から手動判定。
+
 ### ボトルネック診断
 
 段階別メトリクスから仮説精度のボトルネックを特定する:

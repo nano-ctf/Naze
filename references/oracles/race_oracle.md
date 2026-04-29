@@ -91,6 +91,14 @@ description: Race Condition の機械的判定基準
 - **criterion**: pre-check API と実行 API が別 → TOCTOU 可能性
 - **推奨 refine**: pre-check API と実行 API を別 connection で並列
 
+### signal-i4: idempotency_key_predictable
+- **criterion**: response header / body に idempotency key が含まれるが、UUID v4 でなく時刻ベース or sequential
+- **推奨 refine**: idempotency key を再使用せず先回り送信してみる (server が前段の key を rotate する前に attacker key で先取り)
+
+### signal-i5: multi_step_window
+- **criterion**: 主操作自体は idempotent だが、前段 (validate) と後段 (commit) の間に > 100ms の window
+- **推奨 refine**: validate を先行送信 → commit を burst 並列で送る (HTTP/2 last-byte sync)
+
 ## PoC 生成ヒント
 
 - HTTP/2 single-packet の生実装 (Go Turbo Intruder 相当) または aiohttp の `asyncio.gather` を推奨

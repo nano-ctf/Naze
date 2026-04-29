@@ -207,6 +207,31 @@ echo "Completed: $(date -u +"%Y-%m-%dT%H:%M:%SZ")" >> "$RECON_DIR/checkpoint.log
 echo "Phase: recon_complete" >> "$RECON_DIR/checkpoint.log"
 ```
 
+### Step 12: Vuln Category Priors (Phase 6.1)
+
+**目的**: tech stack / inferences / open ports から「どの vuln_type が高い prior 確率を持つか」を事前算出し、hypothesis-agent Stage 2 が attack_pattern 全件を回さなくて済むようにする。registry-known な vuln_type のみが priors に出力される (= extensibility 維持)。
+
+```bash
+export BB_PHASE="recon_priors"
+
+bash "$PROJECT_ROOT/scripts/recon/infer_vuln_priors.sh" "$DOMAIN"
+```
+
+**入力**: `recon/tech_stack.json`, `recon/assets.json` (inferences[]), `recon/alive_hosts.json` (open ports)
+**出力**: `recon/vuln_priors.json` — `priors[]` を score 降順で含む
+
+**hypothesis-agent への影響**:
+- Stage 1 で `vuln_priors.json` を読み込み `app_summary.vuln_priors` に格納
+- Stage 2 で各 vuln_type の `score` を baseline relevance に加算 (`relevance += prior.score * 0.3`、上限 +0.30)
+- score が低い (< 0.20) vuln_type は **Stage 2 で skip 候補** にできる (時間節約)
+
+**新 tech 追加手順**: `scripts/recon/infer_vuln_priors.sh` の Python heredoc 内 RULES dict に entry 追加。1 keyword に複数 vuln_type 紐付け可。
+
+```bash
+# 検証
+cat "$RECON_DIR/vuln_priors.json" | jq '.priors | sort_by(.score) | reverse | .[0:5]'
+```
+
 ## エラーリカバリ
 
 各ステップでエラーが発生した場合:
