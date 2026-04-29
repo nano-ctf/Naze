@@ -345,16 +345,20 @@ inconclusive_signals: # refuted でも confirmed でもない → refine へ
 | CORS | `oracles/cors_oracle.md` | ACAO 反射 + credentials=true |
 | Prompt Injection | `oracles/prompt_injection_oracle.md` | system prompt leak / canary exfil |
 
-#### Infra/AD/Cloud 用 Oracle の例 (今後追加予定)
+#### Infra/AD/Cloud 用 Oracle (shipped)
 
-現在 `references/oracles/` は Web 系のみ。以下は次リリースで追加予定の判定ロジック:
-- **SMB Signing (Infra)**: `SMB signing required = false AND relay attempt succeeded`
-- **Kerberoasting (AD)**: `TGS ticket obtained AND user has SPN AND offline crack succeeds`
-- **ADCS ESC1 (AD)**: `certificate template allows client auth AND subject alternative name controllable`
-- **S3 Public Bucket (Cloud)**: `HTTP 200 on anonymous GET to s3.amazonaws.com/<bucket>/ AND listing XML returned`
-- **AWS IAM Overprivilege (Cloud)**: `AssumeRole from untrusted principal succeeds`
+| Vuln Type | Oracle ファイル | crash oracle の核 |
+|-----------|----------------|------------------|
+| SMB Signing (Infra) | `oracles/smb_signing_oracle.md` | `signing_status != required` AND relay 試行が実際に成功 |
+| Kerberoasting (AD) | `oracles/kerberoast_oracle.md` | `$krb5tgs$` 形式の TGS 取得 AND offline crack で平文取得 |
+| ADCS ESC1 (AD) | `oracles/adcs_esc1_oracle.md` | 脆弱テンプレート + 任意 SAN で証明書発行 + PKINIT で TGT/NT hash 取得 |
+| S3 Public Bucket (Cloud) | `oracles/s3_public_bucket_oracle.md` | 匿名 GET で `<ListBucketResult>` XML、または匿名 read/write 成功 |
+| AWS IAM Overprivilege (Cloud) | `oracles/aws_iam_overprivilege_oracle.md` | 過剰信頼ポリシー + `sts:AssumeRole` 成功 + impactful action の実証 |
 
-それまでは infra-tester-agent が独自の boolean 判定ロジックを `scripts/infra/*.sh` 内に持つ (例: `smb_signing_check.sh` は netexec の出力を直接 parse)。
+各 oracle に対応する `references/refinement_strategies/<type>_refinement.md` と
+`references/poc_templates/<type>_poc.md` も同梱。`infra-tester-agent` は
+`scripts/infra/`, `scripts/ad/`, `scripts/recon/cloud/` の出力を 1 つの
+`test_result.json` に集約してから `pt-oracle` に dispatch する (Web 仮説と完全に同じパス)。
 
 ### 機構 3: Iterative Refine Loop (pt-refine)
 
@@ -685,7 +689,7 @@ bash scripts/tracker/accuracy_report.sh
 
 | Mythos 特性 | 実装状況 |
 |------------|----------|
-| 機械的 crash oracle (ASan 相当) | ✅ Web 12 vuln type (Infra/AD/Cloud は今後追加) |
+| 機械的 crash oracle (ASan 相当) | ✅ Web 12 vuln type + Infra/AD/Cloud 5 type (SMB Signing, Kerberoast, ADCS ESC1, S3 Public Bucket, AWS IAM Overprivilege) |
 | Iterative refine loop (read→adjust→retry) | ✅ 4 tier × 最大 4 iter |
 | PoC auto-generation | ✅ 4 形式同時生成 (sh/py/xml/md) |
 | 再現可能 verdict (決定論的) | ✅ 同 input で同 output |
@@ -694,7 +698,7 @@ bash scripts/tracker/accuracy_report.sh
 | **ソースコード分析** | ❌ 現在 blackbox のみ (将来の OSS 依存分析で追加予定) |
 | **Docker sandbox PoC 実行** | ❌ 現在 HTTP ベースのみ (Phase C で検討) |
 
-Note: 現状 Oracle 定義は Web 偏重。Infra (SMB/LDAP/SSL) / AD (Kerberoasting/ADCS) / Cloud (S3/IAM) も次リリースで追加予定。それまでは `infra-tester-agent` が独自の boolean 判定を個別スクリプト内に持つ。
+Note: 本リリースで Infra (SMB Signing) / AD (Kerberoasting / ADCS ESC1) / Cloud (S3 Public Bucket / AWS IAM Overprivilege) の oracle・refinement・PoC テンプレートを同梱。LDAP signing / SSL / 既定資格情報 (Infra)、AS-REP roasting / ESC2-ESC11 (AD) などは引き続きロードマップ。それまで該当する `scripts/infra/*.sh` / `scripts/ad/*.sh` の独自 boolean 判定を併用する。
 
 ### Q6. どの Oracle 定義がもっとも成熟しているか?
 

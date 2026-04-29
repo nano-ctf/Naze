@@ -153,6 +153,29 @@ def json_path(probe, expression):
         return True, f"path value={val}"
 
 
+def get_path(obj, path, default=None):
+    """Look up a dotted path on a Python dict/list. Returns default if missing."""
+    cur = obj
+    for token in path.split("."):
+        if token == "":
+            continue
+        if isinstance(cur, list):
+            try:
+                idx = int(token)
+            except ValueError:
+                return default
+            if idx < 0 or idx >= len(cur):
+                return default
+            cur = cur[idx]
+        elif isinstance(cur, dict):
+            if token not in cur:
+                return default
+            cur = cur[token]
+        else:
+            return default
+    return cur
+
+
 def dom_sink(probe, canary, require_executable=True):
     """Evaluator: canary reflected in executable HTML context."""
     if probe is None:
@@ -594,6 +617,298 @@ def eval_prompt_injection(tr):
     return results
 
 
+def eval_smb_signing(tr):
+    smb = tr.get("smb_scan", {}) or {}
+    relay = tr.get("relay_attempt", {}) or {}
+    control = tr.get("control", {}) or {}
+    results = []
+
+    # signal-a: signing not required + port open
+    sig_a = (
+        smb.get("signing_status") in ("not_required", "disabled")
+        and smb.get("port_445_open") is True
+        and bool(smb.get("raw_output", "").strip())
+    )
+    results.append({"id": "signal-a", "category": "required", "value": sig_a,
+                    "evidence": f"signing_status={smb.get('signing_status')} port_open={smb.get('port_445_open')}"})
+
+    # signal-b: relay actually succeeded
+    if relay.get("executed"):
+        sig_b = (
+            relay.get("auth_relayed") is True
+            and relay.get("post_relay_succeeded") is True
+            and relay.get("tool", "") in ("ntlmrelayx", "impacket-ntlmrelayx", "netexec")
+        )
+        results.append({"id": "signal-b", "category": "required", "value": sig_b,
+                        "evidence": f"tool={relay.get('tool')} auth_relayed={relay.get('auth_relayed')} post={relay.get('post_relay_succeeded')}"})
+    else:
+        results.append({"id": "signal-b", "category": "required", "value": False,
+                        "evidence": "relay_attempt.executed=false"})
+
+    # signal-r1: signing required (refutation)
+    if smb.get("signing_status") == "required":
+        results.append({"id": "signal-r1", "category": "refutation", "value": True,
+                        "evidence": "signing_status=required"})
+
+    # signal-r2: relay rejected
+    if relay.get("executed") and relay.get("auth_relayed") is False:
+        results.append({"id": "signal-r2", "category": "refutation", "value": True,
+                        "evidence": "auth_received but auth_relayed=false"})
+
+    # signal-r3: control sanity (if signed-target relay also succeeded, FP)
+    if control and control.get("relay_to_signed_failed") is False:
+        results.append({"id": "fp-guard-1", "category": "guard", "value": False,
+                        "evidence": "control: relay to signing-required target also succeeded (FP)"})
+
+    return results
+
+
+def eval_kerberoast(tr):
+    enum = tr.get("spn_enumeration", {}) or {}
+    tgs = tr.get("tgs_request", {}) or {}
+    crack = tr.get("offline_crack", {}) or {}
+    results = []
+
+    spn_accounts = enum.get("spn_accounts", []) or []
+    has_spn = any(
+        bool(a.get("service_principal_names")) for a in spn_accounts
+    )
+    results.append({"id": "signal-a", "category": "required", "value": has_spn,
+                    "evidence": f"{len(spn_accounts)} SPN account(s)"})
+
+    # signal-b: TGS obtained with valid hash format
+    obtained = tgs.get("tgs_obtained", []) or []
+    valid_hashes = [
+        t for t in obtained
+        if str(t.get("ticket_hash", "")).startswith("$krb5tgs$")
+        and t.get("etype") in (17, 18, 23)
+    ]
+    results.append({"id": "signal-b", "category": "required",
+                    "value": tgs.get("executed") is True and len(valid_hashes) >= 1,
+                    "evidence": f"{len(valid_hashes)} valid TGS"})
+
+    # signal-c: offline crack succeeded
+    if crack.get("executed"):
+        cracked = crack.get("cracked", []) or []
+        cracked_real = [c for c in cracked if c.get("plaintext_redacted")]
+        suspicious_short = crack.get("duration_s", 0) < 1
+        sig_c = len(cracked_real) >= 1 and not suspicious_short
+        results.append({"id": "signal-c", "category": "required", "value": sig_c,
+                        "evidence": f"{len(cracked_real)} cracked, duration_s={crack.get('duration_s')}"})
+    else:
+        results.append({"id": "signal-c", "category": "required", "value": False,
+                        "evidence": "offline_crack.executed=false"})
+
+    # signal-r1: no SPN
+    if len(spn_accounts) == 0:
+        results.append({"id": "signal-r1", "category": "refutation", "value": True,
+                        "evidence": "no SPN accounts"})
+
+    # signal-r2: AES-only + extended crack with no result
+    if obtained and crack.get("executed") and crack.get("cracked", []) == []:
+        all_aes = all(t.get("etype") in (17, 18) for t in obtained)
+        if all_aes and crack.get("duration_s", 0) >= 3600:
+            results.append({"id": "signal-r2", "category": "refutation", "value": True,
+                            "evidence": "AES only, >=1h crack with no hits"})
+
+    return results
+
+
+def eval_adcs_esc1(tr):
+    find = tr.get("certipy_find", {}) or {}
+    req = tr.get("request_attempt", {}) or {}
+    auth = tr.get("auth_attempt", {}) or {}
+    results = []
+
+    LOW_PRIV_GROUPS = {"domain users", "authenticated users", "everyone"}
+
+    # signal-a: vulnerable template
+    vulns = find.get("vulnerable_templates", []) or []
+    qualifying = []
+    for t in vulns:
+        rights = [str(g).lower() for g in t.get("enrollment_rights", [])]
+        if (
+            t.get("esc_id") == "ESC1"
+            and t.get("client_auth_eku") is True
+            and t.get("enrollee_supplies_subject") is True
+            and t.get("manager_approval") is False
+            and t.get("authorized_signatures_required", 0) == 0
+            and any(any(low in r for low in LOW_PRIV_GROUPS) for r in rights)
+        ):
+            qualifying.append(t)
+    results.append({"id": "signal-a", "category": "required", "value": len(qualifying) >= 1,
+                    "evidence": f"{len(qualifying)} ESC1-qualifying template(s)"})
+
+    # signal-b: certificate request succeeded with arbitrary SAN
+    sig_b = (
+        req.get("executed") is True
+        and req.get("request_succeeded") is True
+        and bool(req.get("upn_in_san"))
+        and bool(req.get("issued_certificate_path"))
+    )
+    results.append({"id": "signal-b", "category": "required", "value": sig_b,
+                    "evidence": f"upn_in_san={req.get('upn_in_san')} pfx={req.get('issued_certificate_path')}"})
+
+    # signal-c: PKINIT auth yields TGT and either NT hash or validated action
+    sig_c = (
+        auth.get("executed") is True
+        and auth.get("obtained_tgt") is True
+        and (auth.get("obtained_nt_hash") is True or auth.get("validated_action_succeeded") is True)
+    )
+    results.append({"id": "signal-c", "category": "required", "value": sig_c,
+                    "evidence": f"tgt={auth.get('obtained_tgt')} nt={auth.get('obtained_nt_hash')} action={auth.get('validated_action_succeeded')}"})
+
+    # signal-r1: no vulnerable template
+    if len(vulns) == 0:
+        results.append({"id": "signal-r1", "category": "refutation", "value": True,
+                        "evidence": "no vulnerable templates from certipy find"})
+
+    # signal-r2: enrollee supplies subject disabled across all
+    if vulns and all(t.get("enrollee_supplies_subject") is False for t in vulns):
+        results.append({"id": "signal-r2", "category": "refutation", "value": True,
+                        "evidence": "all templates: enrollee_supplies_subject=false"})
+
+    # signal-r3: manager approval / signatures required
+    if vulns and all(
+        (t.get("manager_approval") is True or t.get("authorized_signatures_required", 0) >= 1)
+        for t in vulns
+    ):
+        results.append({"id": "signal-r3", "category": "refutation", "value": True,
+                        "evidence": "approval/signatures required"})
+
+    return results
+
+
+def eval_s3_public_bucket(tr):
+    anon_list = tr.get("anonymous_list")
+    anon_read = tr.get("anonymous_read")
+    anon_write = tr.get("anonymous_write_probe")
+    results = []
+
+    # signal-a: list returns valid XML
+    if anon_list:
+        s_status, _ = http_status(anon_list, accepted_codes=[200])
+        s_xml, _ = body_grep(anon_list, [r"<ListBucketResult\b"], mode="any")
+        s_contents, _ = body_grep(anon_list, [r"<Contents>", r"<Name>"], mode="any")
+        s_error, _ = body_grep(anon_list, [r"<Error>"], mode="any")
+        body_len = len((anon_list.get("response") or {}).get("body", ""))
+        sig_a = s_status and s_xml and s_contents and not s_error and body_len > 100
+        results.append({"id": "signal-a", "category": "required", "value": sig_a,
+                        "evidence": f"status_ok={s_status} list_xml={s_xml} contents={s_contents} error={s_error} len={body_len}"})
+
+    # signal-b: anonymous object read
+    if anon_read:
+        s_status, _ = http_status(anon_read, accepted_codes=[200])
+        body = (anon_read.get("response") or {}).get("body", "")
+        not_error = not body[:256].lstrip().startswith("<Error>")
+        results.append({"id": "signal-b", "category": "required_alt",
+                        "value": s_status and not_error,
+                        "evidence": f"status_ok={s_status} not_error_body={not_error}"})
+
+    # signal-c: anonymous write
+    if anon_write and anon_write.get("executed"):
+        s_status, r = http_status(anon_write, accepted_codes=[200, 204])
+        results.append({"id": "signal-c", "category": "required_alt", "value": s_status,
+                        "evidence": r})
+
+    # signal-r1: BPA blocks
+    if anon_list:
+        s_403, _ = http_status(anon_list, accepted_codes=[403, 404])
+        s_msg, _ = body_grep(anon_list, [r"AccessDenied", r"NoSuchBucket"], mode="any")
+        if s_403 and s_msg:
+            results.append({"id": "signal-r1", "category": "refutation", "value": True,
+                            "evidence": "AccessDenied/NoSuchBucket"})
+
+    # signal-r2: requester pays / signed required
+    if anon_list:
+        s_pay, _ = body_grep(
+            anon_list,
+            [r"<Code>RequesterPays</Code>", r"<Code>InvalidRequest</Code>"],
+            mode="any",
+        )
+        if s_pay:
+            results.append({"id": "signal-r2", "category": "refutation", "value": True,
+                            "evidence": "RequesterPays/InvalidRequest"})
+
+    return results
+
+
+def eval_aws_iam_overprivilege(tr):
+    principal = tr.get("principal_under_test", {}) or {}
+    inv = tr.get("iam_inventory", {}) or {}
+    attempt = tr.get("assume_attempt", {}) or {}
+    control = tr.get("control", {}) or {}
+    results = []
+
+    own_account = principal.get("account_id", "")
+    trust_findings = inv.get("trust_policy_findings", []) or []
+
+    # signal-a: trust policy allows unintended principal (corroborating only —
+    # static config is informative but not sufficient for confirmed; we require
+    # live assume-role evidence below).
+    qualifying_trust = []
+    for f in trust_findings:
+        tp = str(f.get("trusted_principal", ""))
+        is_wildcard = tp == "*"
+        is_external = (
+            tp.startswith("arn:aws:iam::")
+            and own_account
+            and not tp.startswith(f"arn:aws:iam::{own_account}:")
+        )
+        if (is_wildcard or is_external) and not f.get("external_id_required") and not f.get("mfa_required"):
+            qualifying_trust.append(f)
+    results.append({"id": "signal-a", "category": "corroborating",
+                    "value": len(qualifying_trust) >= 1,
+                    "evidence": f"{len(qualifying_trust)} permissive trust policy"})
+
+    # signal-b: assume role actually succeeded (REQUIRED for confirmed)
+    sig_b = (
+        attempt.get("executed") is True
+        and attempt.get("succeeded") is True
+        and attempt.get("credentials_obtained") is True
+        and attempt.get("validated_action_succeeded") is True
+    )
+    results.append({"id": "signal-b", "category": "required", "value": sig_b,
+                    "evidence": f"executed={attempt.get('executed')} succeeded={attempt.get('succeeded')} action_ok={attempt.get('validated_action_succeeded')}"})
+
+    # signal-c: privesc path with executed first hop (corroborating only —
+    # confirms severity / chain depth, not the verdict on its own)
+    privesc = inv.get("privesc_paths", []) or []
+    matching = [
+        p for p in privesc
+        if p.get("from_principal") == principal.get("arn")
+        and p.get("tool") in ("PMapper", "CloudFox")
+    ]
+    sig_c = len(matching) >= 1 and attempt.get("succeeded") is True
+    results.append({"id": "signal-c", "category": "corroborating", "value": sig_c,
+                    "evidence": f"{len(matching)} privesc paths from this principal"})
+
+    # signal-r1: strict
+    if not trust_findings and not privesc:
+        results.append({"id": "signal-r1", "category": "refutation", "value": True,
+                        "evidence": "no trust findings, no privesc paths"})
+
+    # signal-r2: external_id/mfa blocks
+    if attempt.get("executed") and attempt.get("succeeded") is False:
+        any_required = any(f.get("external_id_required") or f.get("mfa_required") for f in trust_findings)
+        if any_required:
+            results.append({"id": "signal-r2", "category": "refutation", "value": True,
+                            "evidence": "assume failed and external_id/mfa is required"})
+
+    # signal-r3: SCP explicit deny
+    err = (attempt.get("response") or {}).get("body", "") or attempt.get("error_message", "")
+    if "explicit deny in a service control policy" in str(err):
+        results.append({"id": "signal-r3", "category": "refutation", "value": True,
+                        "evidence": "SCP explicit deny"})
+
+    # FP guard: control assume to non-trusted role must have failed
+    if control and control.get("non_trusted_role_assume_failed") is False:
+        results.append({"id": "fp-guard-1", "category": "guard", "value": False,
+                        "evidence": "control: non-trusted role assume succeeded (env anomaly)"})
+
+    return results
+
+
 EVALUATORS = {
     "idor": eval_idor,
     "authz": eval_idor,
@@ -612,6 +927,11 @@ EVALUATORS = {
     "cors": eval_cors,
     "prompt_injection": eval_prompt_injection,
     "llm": eval_prompt_injection,
+    "smb_signing": eval_smb_signing,
+    "kerberoast": eval_kerberoast,
+    "adcs_esc1": eval_adcs_esc1,
+    "s3_public_bucket": eval_s3_public_bucket,
+    "aws_iam_overprivilege": eval_aws_iam_overprivilege,
 }
 
 

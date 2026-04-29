@@ -346,17 +346,17 @@ inconclusive_signals: # neither refuted nor confirmed → refine
 | CORS | `oracles/cors_oracle.md` | Reflected ACAO + credentials=true |
 | Prompt Injection | `oracles/prompt_injection_oracle.md` | System-prompt leak / canary exfil |
 
-#### Infra / AD / Cloud oracles (planned)
+#### Infra / AD / Cloud oracles (shipped)
 
-`references/oracles/` currently ships Web oracles. The following are slated for the next release:
+| Vuln Type | Oracle File | Core Machine Judgement |
+|-----------|-------------|------------------------|
+| SMB Signing (Infra) | `oracles/smb_signing_oracle.md` | `signing_status != required` AND relay attempt actually succeeded |
+| Kerberoasting (AD) | `oracles/kerberoast_oracle.md` | `$krb5tgs$` TGS obtained AND offline crack yields plaintext |
+| ADCS ESC1 (AD) | `oracles/adcs_esc1_oracle.md` | Vulnerable template + arbitrary-SAN cert issued + PKINIT yields TGT/NT hash |
+| S3 Public Bucket (Cloud) | `oracles/s3_public_bucket_oracle.md` | `ListBucketResult` XML on anon GET, OR anon object read/write succeeds |
+| AWS IAM Overprivilege (Cloud) | `oracles/aws_iam_overprivilege_oracle.md` | Permissive trust policy + live `sts:AssumeRole` + validated impactful action |
 
-- **SMB Signing (Infra)**: `SMB signing required = false AND relay attempt succeeded`
-- **Kerberoasting (AD)**: `TGS ticket obtained AND user has SPN AND offline crack succeeds`
-- **ADCS ESC1 (AD)**: `certificate template allows client auth AND subject alternative name controllable`
-- **S3 Public Bucket (Cloud)**: `HTTP 200 on anonymous GET to s3.amazonaws.com/<bucket>/ AND listing XML returned`
-- **AWS IAM Overprivilege (Cloud)**: `AssumeRole from untrusted principal succeeds`
-
-Until then, `infra-tester-agent` keeps its own boolean logic inside `scripts/infra/*.sh` (for example, `smb_signing_check.sh` parses `netexec` output directly).
+Each ships with a matching `references/refinement_strategies/<type>_refinement.md` and `references/poc_templates/<type>_poc.md`. The `infra-tester-agent` aggregates outputs from `scripts/infra/`, `scripts/ad/`, and `scripts/recon/cloud/` into a single `test_result.json` and dispatches it through `pt-oracle` like any Web hypothesis.
 
 ### Mechanism 3 — Iterative Refine Loop (pt-refine)
 
@@ -688,7 +688,7 @@ Conventional scanners (nuclei, Burp Scanner, etc.) fire every template, so diffe
 
 | Mythos capability | BB Hunter status |
 |-------------------|------------------|
-| Machine-decidable crash oracle (ASan-equivalent) | ✅ 12 Web vuln types (Infra / AD / Cloud in the pipeline) |
+| Machine-decidable crash oracle (ASan-equivalent) | ✅ 12 Web vuln types + 5 Infra/AD/Cloud (SMB Signing, Kerberoast, ADCS ESC1, S3 Public Bucket, AWS IAM Overprivilege) |
 | Iterative refine loop (read → adjust → retry) | ✅ 4 tiers × max 4 iterations |
 | PoC auto-generation | ✅ 4 formats simultaneously (sh/py/xml/md) |
 | Deterministic verdicts | ✅ Same input → same output |
@@ -697,7 +697,7 @@ Conventional scanners (nuclei, Burp Scanner, etc.) fire every template, so diffe
 | **Source-code analysis** | ❌ Black-box only today (OSS-dep analysis planned) |
 | **Docker-sandbox PoC execution** | ❌ HTTP-only today (evaluated for Phase C) |
 
-Note: the oracle set is currently Web-leaning. Infra (SMB/LDAP/SSL), AD (Kerberoasting/ADCS), Cloud (S3/IAM) oracles are next. Until then, `infra-tester-agent` keeps its own boolean logic in individual scripts.
+Note: as of this release, Infra (SMB Signing), AD (Kerberoasting / ADCS ESC1), and Cloud (S3 Public Bucket / AWS IAM Overprivilege) oracles ship with full refinement strategies and PoC templates. Additional Infra oracles (LDAP signing, SSL/TLS, default credentials) and AD oracles (AS-REP roasting, ESC2-ESC11) remain on the roadmap; the corresponding `scripts/infra/*.sh` and `scripts/ad/*.sh` continue to provide their own boolean checks until they are migrated.
 
 ### Q6. Which oracle is the most mature?
 

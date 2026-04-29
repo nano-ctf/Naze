@@ -71,6 +71,8 @@ inconclusive_signals:
 
 ## 一覧 (vuln type × oracle ファイル)
 
+### Web
+
 | vuln type | oracle ファイル | crash oracle の核 |
 |-----------|----------------|------------------|
 | IDOR | `idor_oracle.md` | 他ユーザ固有フィールドの leak |
@@ -86,6 +88,19 @@ inconclusive_signals:
 | Prompt Injection | `prompt_injection_oracle.md` | system prompt leak + 権限外操作の成功 |
 | CORS | `cors_oracle.md` | 任意 Origin の Access-Control-Allow-Origin + credentials |
 | Cache Poisoning | `cache_poison_oracle.md` | キャッシュヘッダー + 汚染レスポンスの第三者への返却 |
+
+### Infra / AD / Cloud
+
+| vuln type | oracle ファイル | crash oracle の核 |
+|-----------|----------------|------------------|
+| SMB Signing | `smb_signing_oracle.md` | signing not_required + 実際の relay 成功 |
+| Kerberoasting | `kerberoast_oracle.md` | $krb5tgs$ 形式の TGS 取得 + offline crack 成功 |
+| ADCS ESC1 | `adcs_esc1_oracle.md` | 任意 SAN で証明書発行 + PKINIT で TGT/NT hash 取得 |
+| S3 Public Bucket | `s3_public_bucket_oracle.md` | 匿名 ListBucketResult / GET / PUT 成功 |
+| AWS IAM Overprivilege | `aws_iam_overprivilege_oracle.md` | 過剰信頼ポリシー + 実 assume-role + impactful action |
+
+これら Infra/AD/Cloud oracle は `infra-tester-agent` が `scripts/infra/`, `scripts/ad/`,
+`scripts/recon/cloud/` の出力を `test_result.json` に集約してから `pt-oracle` で評価する。
 
 ## 使い方 (tester agent 側)
 
