@@ -141,7 +141,15 @@ registry の各 entry が持つ情報:
    - 低: 静的アセット、CDN、ステータスページ
    - ホスト数 > 10 → トップ10に絞る
 3. テクノロジースタックから初期の攻撃仮説メモを生成する
-4. **過去エンゲージから学習データをロード** (Phase 4 — learning loop read 側)
+4. **Recon の vuln_priors.json をロード** (Phase 6.1 — tech-stack-driven prior)
+   ```python
+   priors_path = f"workspace/programs/{domain}/recon/vuln_priors.json"
+   if os.path.exists(priors_path):
+       priors = json.load(open(priors_path))
+       app_summary["vuln_priors"] = {p["vuln_type"]: p for p in priors.get("priors", [])}
+   ```
+   `recon/infer_vuln_priors.sh` (Step 12) が tech stack / inferences / open ports から事前算出
+5. **過去エンゲージから学習データをロード** (Phase 4 — learning loop read 側)
    ```python
    import re
    safe_domain = re.sub(r"[^a-zA-Z0-9._-]", "_", domain)
@@ -198,6 +206,10 @@ Stage 2 開始時に `references/vuln_registry.json` を読み込み、各 vuln 
 7. **Stage 1 の `app_summary.learning_context` を反映** (Phase 4.3)
    - vuln_type が `previously_confirmed_types` に含まれる → confidence_raw += 0.10 (per-domain で実証済み)
    - endpoint pattern が `confirmed_endpoint_patterns` にマッチ → relevance score += 0.15
+8. **Stage 1 の `app_summary.vuln_priors` を反映** (Phase 6.1 — tech-stack prior)
+   - registry の vuln_type に対応する prior が存在 → `relevance += prior.score * 0.30` (上限 +0.30)
+   - prior.score < 0.20 の type は **Stage 2 で skip 候補** (時間節約、ただし `--no-skip` で強制実行可能)
+   - prior 不在の type は中立 (= 既存 relevance scoring を変更しない)
 
 **categories_meta** (registry の同名 field 参照): 大分類は `a` (IDOR) 〜 `m` (Supply Chain) で拡張可能。新カテゴリ追加は registry の `categories_meta` に 1 行追加するだけ。
 

@@ -270,6 +270,29 @@ if ep_norm in lc.get("confirmed_endpoint_patterns", []):
     h["relevance"] = h.get("relevance", 0) + 0.15
 ```
 
+**vuln_priors 反映 (Phase 6.1 — tech-stack prior)**:
+Stage 1 の `app_summary.vuln_priors` (recon の `infer_vuln_priors.sh` 出力) を relevance に加算:
+```python
+priors = app_summary.get("vuln_priors", {})
+prior = priors.get(vuln_slug)
+if prior:
+    boost = min(0.30, prior["score"] * 0.30)
+    h["relevance"] = h.get("relevance", 0) + boost
+    h["confidence_history"].append({"stage": "tech_prior", "delta": boost, "reason": f"prior={prior['score']} from {prior['contributing_signals']}"})
+elif priors and not prior:
+    # prior が無い vuln_type は relevance 中立
+    pass
+
+# Skip 候補判定 (時間節約モード):
+# prior.score < 0.20 の type は Stage 2 で生成スキップ可能
+# (ただし `severity_default == critical` または confidence_history に learn_per_domain がある場合は skip しない)
+SKIP_PRIOR_THRESHOLD = 0.20
+if prior and prior["score"] < SKIP_PRIOR_THRESHOLD and meta["severity_default"] != "critical":
+    if not any(c.get("stage") == "learn_per_domain" for c in h.get("confidence_history", [])):
+        # skip — prior が低く、過去 confirmed もない
+        continue
+```
+
 **partial status の取り扱い**:
 - 仮説は生成可能。ただし `pipeline_gaps` に欠落 artifact (oracle / refinement / poc) を記録
 - Stage 5 (test plan) で gap を確認:
