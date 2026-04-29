@@ -119,6 +119,8 @@ registry の各 entry が持つ情報:
 | ファイル | 用途 |
 |---------|------|
 | `workspace/metrics/hypothesis_accuracy.json` | 仮説タイプ別の的中率・calibration_gap・trend |
+| `workspace/metrics/domains/<domain>/learning_context.json` | per-domain confirmed 履歴 + learned payload features (Stage 1 で読込) |
+| `workspace/metrics/cross_domain_evasion.json` | vuln_type 別 marker 出現頻度 (Stage 3 priority 補正で利用) |
 
 ---
 
@@ -126,7 +128,7 @@ registry の各 entry が持つ情報:
 
 ### Stage 1: グローバルサマリー生成
 
-**入力**: `alive_hosts.json` + `tech_stack.json` (軽量データのみ、合計 ~15KB)
+**入力**: `alive_hosts.json` + `tech_stack.json` (軽量データのみ、合計 ~15KB) + per-domain learning_context (もしあれば、~5KB)
 
 **処理**:
 1. 全ホストを俯瞰し、アプリケーション種別を判定する
@@ -139,6 +141,25 @@ registry の各 entry が持つ情報:
    - 低: 静的アセット、CDN、ステータスページ
    - ホスト数 > 10 → トップ10に絞る
 3. テクノロジースタックから初期の攻撃仮説メモを生成する
+4. **過去エンゲージから学習データをロード** (Phase 4 — learning loop read 側)
+   ```python
+   import re
+   safe_domain = re.sub(r"[^a-zA-Z0-9._-]", "_", domain)
+   ctx_path = f"workspace/metrics/domains/{safe_domain}/learning_context.json"
+   if os.path.exists(ctx_path):
+       ctx = json.load(open(ctx_path))
+       app_summary["learning_context"] = {
+           "previously_confirmed_types": list(ctx.get("learned_payload_features", {}).keys()),
+           "winning_markers_per_type": ctx.get("learned_payload_features", {}),
+           "confirmed_endpoint_patterns": [
+               f["request_summary"]["url_pattern"]
+               for f in ctx.get("confirmed_findings", [])
+               if f.get("request_summary", {}).get("url_pattern")
+           ],
+       }
+   ```
+   `learning_context.json` は `scripts/hypothesis/extract_evasion.sh` (Phase 3) が confirmed finding ごとに書き込む。
+   このデータは Stage 2 の relevance scoring と Stage 3 priority に伝播する
 
 **出力**: `app_summary.json` (~2KB)
 
@@ -170,6 +191,13 @@ Stage 2 開始時に `references/vuln_registry.json` を読み込み、各 vuln 
 3. **`hypothesis_category`** で大分類グルーピングし、ホスト・エンドポイントとの relevance を評価
 4. **`severity_default`** を仮説の `severity_estimate` のベースラインに使用
 5. **`tester_agent`** を仮説の `test_plan.dispatch_tester` に格納 (Stage 5 で利用)
+6. **`maturity` を読み baseline confidence を補正** (Phase 4.5)
+   - `validated` → confidence_raw += 0.10
+   - `noisy` → confidence_raw -= 0.20
+   - `developing` / `baseline` → 0
+7. **Stage 1 の `app_summary.learning_context` を反映** (Phase 4.3)
+   - vuln_type が `previously_confirmed_types` に含まれる → confidence_raw += 0.10 (per-domain で実証済み)
+   - endpoint pattern が `confirmed_endpoint_patterns` にマッチ → relevance score += 0.15
 
 **categories_meta** (registry の同名 field 参照): 大分類は `a` (IDOR) 〜 `m` (Supply Chain) で拡張可能。新カテゴリ追加は registry の `categories_meta` に 1 行追加するだけ。
 
@@ -210,17 +238,21 @@ fi
 
 ### Stage 3: 優先度計算
 
-**計算式**:
+**計算式** (Phase 4 で marker_evidence_boost と maturity_adjustment を追加):
 ```
 priority_score = (confidence × 0.20
                + severity_estimate × 0.25
                + bounty_estimate × 0.15
                + (1 - duplication_risk) × 0.20
-               + accuracy_adjustment × 0.20)
+               + accuracy_adjustment × 0.18
+               + marker_evidence_boost × 0.02)         # Phase 4.4 (cross-domain learning)
                × precondition_confidence
+
+# baseline confidence は registry の maturity を反映 (Phase 4.5)
+confidence = confidence_raw + maturity_adjustment + calibration_correction
 ```
 
-**precondition_confidence (新規乗算項)** — Stage 2.5 の結果から算出:
+**precondition_confidence (Stage 2.5 由来)**:
 - `preflight_verdict == "refuted"` → 0.0 (仮説自動除外)
 - `preflight_verdict == "preconditions_confirmed"` → 1.0
 - `preflight_verdict == "preconditions_unknown"` → 0.5 (required preconditions の verdict 構成による)
@@ -239,6 +271,28 @@ priority_score = (confidence × 0.20
 **accuracy_adjustment**: `by_type[type].accuracy` (10件未満なら 0.50)
 
 **calibration_gap 補正**: |gap| > 0.30 → confidence += gap * 0.5
+
+**marker_evidence_boost (Phase 4.4 — cross-domain learning から)**:
+```python
+# workspace/metrics/cross_domain_evasion.json を参照
+cross = json.load(open("workspace/metrics/cross_domain_evasion.json"))
+vt_data = cross.get("by_vuln_type", {}).get(vuln_type, {})
+total_confirmed = vt_data.get("total_confirmed", 0)
+if total_confirmed >= 3:
+    # 同 vuln_type が他 target でも確認されており、信頼度高い
+    max_marker_freq = max(vt_data.get("markers_seen", {}).values(), default=0)
+    marker_evidence_boost = min(0.15, max_marker_freq * 0.02)
+else:
+    marker_evidence_boost = 0   # データ不足 (false positive 防止のため中立)
+```
+
+**maturity_adjustment (Phase 4.5 — registry の `maturity` から)**:
+- `validated` (total >= 5 AND accuracy >= 0.40) → +0.10
+- `developing` (total >= 1) → 0.0
+- `noisy` (total >= 20 AND accuracy < 0.10) → -0.20
+- `baseline` (no data) → 0.0
+
+`maturity` field は `scripts/hypothesis/update_registry_maturity.sh` が月次で更新する
 
 ---
 

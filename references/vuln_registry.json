@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "description": "bb-hunter vulnerability type registry. Single source of truth for which vuln types exist, what artifacts (attack_pattern / oracle / refinement / poc) are expected, and what their pipeline-completion status is. Read by skills/pt-hypothesis.md (Stage 2) and agents/hypothesis-agent.md. Validated/updated by scripts/hypothesis/validate_registry.sh.",
-  "generated_at": "2026-04-29T02:42:30Z",
+  "generated_at": "2026-04-29T06:12:30Z",
   "validation_summary": {
     "total_types": 34,
-    "complete": 4,
-    "partial": 29,
+    "complete": 8,
+    "partial": 25,
     "planned": 1,
     "orphan_files": []
   },
@@ -51,7 +51,9 @@
         "poc": true
       },
       "completion_score": 1.0,
-      "status": "complete"
+      "status": "complete",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "business_logic": {
       "label": "Business Logic Flaws",
@@ -74,11 +76,13 @@
       "artifacts_present": {
         "attack_pattern": true,
         "oracle": true,
-        "refinement": false,
-        "poc": false
+        "refinement": true,
+        "poc": true
       },
-      "completion_score": 0.5,
-      "status": "partial"
+      "completion_score": 1.0,
+      "status": "complete",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "race_condition": {
       "label": "Race Condition / TOCTOU",
@@ -101,11 +105,13 @@
       "artifacts_present": {
         "attack_pattern": true,
         "oracle": true,
-        "refinement": false,
-        "poc": false
+        "refinement": true,
+        "poc": true
       },
-      "completion_score": 0.5,
-      "status": "partial"
+      "completion_score": 1.0,
+      "status": "complete",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "oauth_jwt": {
       "label": "OAuth / JWT Authentication Flaws",
@@ -128,11 +134,13 @@
       "artifacts_present": {
         "attack_pattern": true,
         "oracle": true,
-        "refinement": false,
-        "poc": false
+        "refinement": true,
+        "poc": true
       },
-      "completion_score": 0.5,
-      "status": "partial"
+      "completion_score": 1.0,
+      "status": "complete",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "saml": {
       "label": "SAML Authentication Bypass",
@@ -158,7 +166,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "auth_bypass": {
       "label": "Generic Authentication / Authorization Bypass",
@@ -186,7 +196,9 @@
         "poc": false
       },
       "completion_score": 0.5,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "ssrf": {
       "label": "Server-Side Request Forgery",
@@ -212,7 +224,9 @@
         "poc": true
       },
       "completion_score": 1.0,
-      "status": "complete"
+      "status": "complete",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "xss": {
       "label": "Cross-Site Scripting",
@@ -238,7 +252,9 @@
         "poc": true
       },
       "completion_score": 1.0,
-      "status": "complete"
+      "status": "complete",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "sqli": {
       "label": "SQL Injection",
@@ -264,7 +280,9 @@
         "poc": true
       },
       "completion_score": 1.0,
-      "status": "complete"
+      "status": "complete",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "ssti": {
       "label": "Server-Side Template Injection",
@@ -291,7 +309,9 @@
         "poc": false
       },
       "completion_score": 0.75,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "rce": {
       "label": "Remote Code Execution",
@@ -319,7 +339,9 @@
         "poc": false
       },
       "completion_score": 0.5,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "lfi": {
       "label": "Local File Inclusion / Path Traversal",
@@ -346,7 +368,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "orm_leak": {
       "label": "ORM Leaking / Mass Assignment",
@@ -373,7 +397,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "parser_differential": {
       "label": "Parser Differential",
@@ -399,7 +425,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "smuggling": {
       "label": "HTTP Request Smuggling",
@@ -425,7 +453,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "http2": {
       "label": "HTTP/2 Specific (Single-Packet Race / Rapid Reset)",
@@ -452,7 +482,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "unicode_normalization": {
       "label": "Unicode Normalization Bypass",
@@ -478,7 +510,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "xs_leak": {
       "label": "XS-Leak",
@@ -504,7 +538,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "prompt_injection": {
       "label": "AI/LLM Prompt Injection (direct + indirect)",
@@ -530,7 +566,9 @@
         "poc": false
       },
       "completion_score": 0.5,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "system_prompt_leak": {
       "label": "AI/LLM System Prompt Leak",
@@ -556,7 +594,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "tool_abuse": {
       "label": "AI/LLM Tool/Function Abuse",
@@ -582,7 +622,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "rag_poisoning": {
       "label": "AI/LLM RAG / Vector Store Poisoning",
@@ -608,7 +650,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "mcp_poisoning": {
       "label": "AI/LLM MCP Server / Tool Poisoning",
@@ -635,7 +679,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "insecure_output": {
       "label": "AI/LLM Insecure Output Handling",
@@ -663,7 +709,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "framework_specific": {
       "label": "Framework-Specific (Next.js / Spring / Rails / Laravel / Express)",
@@ -690,7 +738,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "soapwn_dotnet": {
       "label": ".NET / SOAP / SoapWn Patterns",
@@ -718,7 +768,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "cloud_misconfig": {
       "label": "Cloud Misconfiguration",
@@ -744,7 +796,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "cache_poison": {
       "label": "Web Cache Poisoning / Deception",
@@ -770,7 +824,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "cors": {
       "label": "CORS Misconfiguration",
@@ -797,7 +853,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "open_redirect": {
       "label": "Open Redirect",
@@ -823,7 +881,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "websocket": {
       "label": "WebSocket Authentication / Authorization",
@@ -851,7 +911,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "graphql": {
       "label": "GraphQL Specific (Introspection / Batching / Alias Overload)",
@@ -876,11 +938,13 @@
       "artifacts_present": {
         "attack_pattern": true,
         "oracle": true,
-        "refinement": false,
-        "poc": false
+        "refinement": true,
+        "poc": true
       },
-      "completion_score": 0.5,
-      "status": "partial"
+      "completion_score": 1.0,
+      "status": "complete",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "supply_chain": {
       "label": "Supply Chain / Dependency Confusion",
@@ -908,7 +972,9 @@
         "poc": false
       },
       "completion_score": 0.25,
-      "status": "partial"
+      "status": "partial",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     },
     "prototype_pollution": {
       "label": "JavaScript Prototype Pollution",
@@ -934,7 +1000,16 @@
         "poc": false
       },
       "completion_score": 0.0,
-      "status": "planned"
+      "status": "planned",
+      "maturity": "baseline",
+      "maturity_confidence_adjustment": 0.0
     }
+  },
+  "maturity_summary": {
+    "validated": 0,
+    "developing": 0,
+    "noisy": 0,
+    "baseline": 34,
+    "last_evaluated_at": "2026-04-29T06:12:30Z"
   }
 }

@@ -249,6 +249,27 @@ for vuln_slug, meta in registry["vuln_types"].items():
 - registry の `severity_default` が critical → ベース relevance +0.10
 - `hypothesis_accuracy.json` の `by_type[vuln_slug].accuracy` が 0.5 以上 → +0.10
 
+**maturity-based baseline adjustment (Phase 4.5)**:
+registry の `meta["maturity"]` を読んで baseline confidence を補正:
+```python
+maturity = meta.get("maturity", "baseline")
+adj = meta.get("maturity_confidence_adjustment", 0.0)  # validated:+0.10, noisy:-0.20, else 0
+h["confidence_raw"] += adj
+h["confidence_history"].append({"stage": "maturity_adj", "delta": adj, "reason": f"registry maturity={maturity}"})
+```
+
+**per-domain learning_context 反映 (Phase 4.3)**:
+`app_summary.learning_context` (Stage 1 で読み込み済) から:
+```python
+lc = app_summary.get("learning_context", {})
+if vuln_slug in lc.get("previously_confirmed_types", []):
+    h["confidence_raw"] += 0.10
+    h["confidence_history"].append({"stage": "learn_per_domain", "delta": +0.10, "reason": "vuln_type previously confirmed on this domain"})
+ep_norm = normalize_endpoint(h["target"]["endpoint"])
+if ep_norm in lc.get("confirmed_endpoint_patterns", []):
+    h["relevance"] = h.get("relevance", 0) + 0.15
+```
+
 **partial status の取り扱い**:
 - 仮説は生成可能。ただし `pipeline_gaps` に欠落 artifact (oracle / refinement / poc) を記録
 - Stage 5 (test plan) で gap を確認:
