@@ -39,7 +39,7 @@ fi
 TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 FINDINGS=()
 
-CALLBACK_URL="${BB_XSS_CALLBACK:-https://blind-ssti-placeholder.example.com/bb-hunter}"
+CALLBACK_URL="${BB_XSS_CALLBACK:-https://blind-ssti-placeholder.example.com/naze}"
 if echo "$CALLBACK_URL" | grep -q "placeholder"; then
   echo "[WARN] BB_XSS_CALLBACK not set. OOB tests will use placeholder URL." >&2
 fi

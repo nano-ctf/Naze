@@ -13,9 +13,9 @@ type: aws_iam_overprivilege
 # Vulnerability: {SOURCE_PRINCIPAL} can assume {TARGET_ROLE} → {IMPACT_ACTION}
 set -euo pipefail
 
-SOURCE_PROFILE="${SOURCE_PROFILE:-bb-hunter-source}"
+SOURCE_PROFILE="${SOURCE_PROFILE:-naze-source}"
 TARGET_ROLE="{TARGET_ROLE_ARN}"
-SESSION_NAME="bb-hunter-poc-$(date +%s)"
+SESSION_NAME="naze-poc-$(date +%s)"
 
 echo "=== Step 1: Source caller identity ==="
 aws sts get-caller-identity --profile "${SOURCE_PROFILE}"
@@ -62,7 +62,7 @@ import sys
 import boto3
 from botocore.exceptions import ClientError
 
-SOURCE_PROFILE = os.environ.get("SOURCE_PROFILE", "bb-hunter-source")
+SOURCE_PROFILE = os.environ.get("SOURCE_PROFILE", "naze-source")
 TARGET_ROLE_ARN = "{TARGET_ROLE_ARN}"
 
 
@@ -75,7 +75,7 @@ def main():
     try:
         creds = sts.assume_role(
             RoleArn=TARGET_ROLE_ARN,
-            RoleSessionName="bb-hunter-poc",
+            RoleSessionName="naze-poc",
         )["Credentials"]
     except ClientError as e:
         print(f"[REFUTED] assume-role failed: {e.response['Error']['Code']}")
@@ -126,7 +126,7 @@ AWS API は SigV4 署名済み HTTPS — Burp Repeater では再現不可。
 - Account: {ACCOUNT_ID}
 
 ## Reproduction
-1. ソース認証情報をプロファイル `bb-hunter-source` に設定
+1. ソース認証情報をプロファイル `naze-source` に設定
 2. `bash poc.sh` を実行
 3. PMapper が privesc 経路を表示
 4. assume-role が成功し、effective policy を出力

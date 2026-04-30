@@ -24,7 +24,7 @@ description: コンテンツ発見を実行。クローリング、JS解析、AP
 2. Recon成果物の存在確認（alive_hosts.json が必要）
 3. 出力ディレクトリ設定:
    ```
-   PROJECT_ROOT="${BB_HUNTER_ROOT}"
+   PROJECT_ROOT="${NAZE_ROOT}"
    RECON_DIR="$PROJECT_ROOT/workspace/programs/$DOMAIN/recon"
    OUTPUT_DIR="$PROJECT_ROOT/workspace/programs/$DOMAIN/discovery"
    SCRIPTS="$PROJECT_ROOT/scripts/discovery"

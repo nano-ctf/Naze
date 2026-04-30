@@ -104,7 +104,7 @@ case "$HYP_TYPE" in
   xss|injection)
     # Check reflection with a harmless canary
     if [[ "$REACHABLE_VERDICT" == "confirmed" && "$REQUEST_COUNT" -lt "$MAX_REQUESTS" ]]; then
-      CANARY="bbhunter$(date +%s)"
+      CANARY="naze$(date +%s)"
       BODY=$(curl -skL --max-time 8 "$URL_BASE$PREFLIGHT_URL?q=$CANARY" 2>/dev/null | head -c 8192 || true)
       REQUEST_COUNT=$((REQUEST_COUNT + 1))
       if echo "$BODY" | grep -q "$CANARY"; then

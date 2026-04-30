@@ -1,6 +1,6 @@
-# Contributing to bb-hunter
+# Contributing to Naze
 
-Thanks for your interest! bb-hunter is a community-driven pentest automation
+Thanks for your interest! Naze is a community-driven pentest automation
 framework. This doc walks you through how to contribute effectively.
 
 ## Before You Start
@@ -16,7 +16,7 @@ framework. This doc walks you through how to contribute effectively.
 
 - WSL2 (Ubuntu 22.04+) or native Linux
 - bash 5+, `jq`, `python3` (3.10+)
-- [Claude Code](https://claude.ai/code) — the CLI environment bb-hunter is built for
+- [Claude Code](https://claude.ai/code) — the CLI environment Naze is built for
 - `git`, `curl`
 - Go 1.22+ (for installing Go-based tools via `/install-tools`)
 
@@ -24,8 +24,8 @@ framework. This doc walks you through how to contribute effectively.
 
 ```bash
 git clone <your-fork>
-cd bb-hunter
-export BB_HUNTER_ROOT=$(pwd)
+cd naze
+export NAZE_ROOT=$(pwd)
 
 # Install external tools (optional, depends on what you're contributing to)
 # Inside a Claude Code session:
@@ -45,7 +45,7 @@ export BB_HUNTER_ROOT=$(pwd)
 
 ## Pull Request Checklist
 
-- [ ] Personal paths genericized (use `${BB_HUNTER_ROOT}`, not local paths)
+- [ ] Personal paths genericized (use `${NAZE_ROOT}`, not local paths)
 - [ ] No real engagement data committed (`workspace/` is in `.gitignore`, verify with `git check-ignore`)
 - [ ] No secrets (API keys, tokens, cookies) in diffs — run `gitleaks detect --no-git` locally
 - [ ] If adding a tester / scanner: includes an oracle definition (boolean judgement criteria, NOT LLM prose)

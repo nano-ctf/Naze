@@ -34,7 +34,7 @@ Activate this skill when the user mentions any of the following:
    ```
 2. Confirm engagement findings are available:
    ```
-   PROJECT_ROOT="${BB_HUNTER_ROOT}"
+   PROJECT_ROOT="${NAZE_ROOT}"
    ENGAGEMENT_DIR="$PROJECT_ROOT/workspace/engagements/$ENGAGEMENT_ID"
    OUTPUT_DIR="$ENGAGEMENT_DIR/compliance"
    SCRIPTS="$PROJECT_ROOT/scripts/compliance"

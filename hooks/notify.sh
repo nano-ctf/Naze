@@ -30,12 +30,12 @@ import json, sys
 msg = sys.argv[1]
 ts  = sys.argv[2]
 payload = {
-    'text': f'[BB-Hunter] {ts}',
+    'text': f'[Naze] {ts}',
     'attachments': [
         {
             'color': '#ff4444',
             'text': msg,
-            'footer': 'bb-hunter',
+            'footer': 'naze',
             'ts': ts
         }
     ]

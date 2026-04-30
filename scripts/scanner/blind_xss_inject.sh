@@ -49,7 +49,7 @@ if [ -z "$CALLBACK_URL" ]; then
 fi
 
 if [ -z "$CALLBACK_URL" ]; then
-  CALLBACK_URL="https://blind-xss-placeholder.example.com/bb-hunter"
+  CALLBACK_URL="https://blind-xss-placeholder.example.com/naze"
   echo "[WARN] BB_XSS_CALLBACK not set. Using placeholder: $CALLBACK_URL" >&2
   echo "[WARN] Replace with your actual interactsh/XSS Hunter URL before running" >&2
 fi

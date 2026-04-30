@@ -4,22 +4,22 @@
 
 ```bash
 # リポジトリ初期化
-mkdir ~/bb-hunter && cd ~/bb-hunter && git init
+mkdir ~/naze && cd ~/naze && git init
 # 設計書を配置
-cp bb-automation-design-v3.md .
-cp bb-automation-design-v4-delta.md .
-cp bb-implementation-blueprint.md .
+cp naze-automation-design-v3.md .
+cp naze-automation-design-v4-delta.md .
+cp naze-implementation-blueprint.md .
 git add . && git commit -m "initial: design docs"
 
 # 3つの worktree を作成
-git worktree add ../bb-hunter-infra feat/infra
-git worktree add ../bb-hunter-recon feat/recon
-git worktree add ../bb-hunter-intel feat/intelligence
+git worktree add ../naze-infra feat/infra
+git worktree add ../naze-recon feat/recon
+git worktree add ../naze-intel feat/intelligence
 
 # tmux で3セッション起動
-tmux new-session -d -s infra -c ~/bb-hunter-infra
-tmux new-session -d -s recon -c ~/bb-hunter-recon
-tmux new-session -d -s intel -c ~/bb-hunter-intel
+tmux new-session -d -s infra -c ~/naze-infra
+tmux new-session -d -s recon -c ~/naze-recon
+tmux new-session -d -s intel -c ~/naze-intel
 
 # 各セッションで Claude Code 起動
 tmux send-keys -t infra "claude" Enter
@@ -35,8 +35,8 @@ tmux send-keys -t intel "claude" Enter
 あなたは Bug Bounty 自動化システムの「基盤インフラ」担当です。
 
 設計書:
-- bb-automation-design-v3.md (セクション2: 共通基盤設計)
-- bb-implementation-blueprint.md (セクション4.2: Hooks, 4.6: Headless)
+- naze-automation-design-v3.md (セクション2: 共通基盤設計)
+- naze-implementation-blueprint.md (セクション4.2: Hooks, 4.6: Headless)
 
 ### あなたの担当範囲 (他のファイルは触らないでください)
 - CLAUDE.md
@@ -93,9 +93,9 @@ tmux send-keys -t intel "claude" Enter
 あなたは Bug Bounty 自動化システムの「偵察・発見・スキャン」担当です。
 
 設計書:
-- bb-automation-design-v3.md (セクション3.1 bb-recon, 3.2 bb-discovery, 3.5 bb-scanner)
-- bb-automation-design-v4-delta.md (セクション3.1, 3.4 の追加分)
-- bb-implementation-blueprint.md (セクション3 プロジェクト構造)
+- naze-automation-design-v3.md (セクション3.1 bb-recon, 3.2 bb-discovery, 3.5 bb-scanner)
+- naze-automation-design-v4-delta.md (セクション3.1, 3.4 の追加分)
+- naze-implementation-blueprint.md (セクション3 プロジェクト構造)
 
 ### あなたの担当範囲 (他のファイルは触らないでください)
 - scripts/recon/ ディレクトリ全体
@@ -178,9 +178,9 @@ tmux send-keys -t intel "claude" Enter
 このストリームが最も重要です。システム全体の差別化はここで決まります。
 
 設計書:
-- bb-automation-design-v3.md (セクション3.3 bb-hypothesis, 3.4 bb-authtest)
-- bb-automation-design-v4-delta.md (セクション3.2, 3.3 の追加分)
-- bb-implementation-blueprint.md (セクション4.3, 4.4, 4.5)
+- naze-automation-design-v3.md (セクション3.3 bb-hypothesis, 3.4 bb-authtest)
+- naze-automation-design-v4-delta.md (セクション3.2, 3.3 の追加分)
+- naze-implementation-blueprint.md (セクション4.3, 4.4, 4.5)
 
 ### あなたの担当範囲 (他のファイルは触らないでください)
 - references/ ディレクトリ全体
@@ -274,7 +274,7 @@ tmux send-keys -t intel "claude" Enter
 
 ```bash
 # main に全ストリームをマージ
-cd ~/bb-hunter
+cd ~/naze
 git checkout main
 
 # 各 worktree の変更をコミット (各ターミナルで事前に実行)
@@ -292,12 +292,12 @@ git merge feat/intelligence --no-edit
 claude "全スキルとエージェントが正しく連携するかテストして"
 
 # 次週のブランチを切る
-git worktree remove ../bb-hunter-infra
-git worktree remove ../bb-hunter-recon
-git worktree remove ../bb-hunter-intel
-git worktree add ../bb-hunter-infra feat/infra-w$(expr $WEEK + 1)
-git worktree add ../bb-hunter-recon feat/recon-w$(expr $WEEK + 1)
-git worktree add ../bb-hunter-intel feat/intel-w$(expr $WEEK + 1)
+git worktree remove ../naze-infra
+git worktree remove ../naze-recon
+git worktree remove ../naze-intel
+git worktree add ../naze-infra feat/infra-w$(expr $WEEK + 1)
+git worktree add ../naze-recon feat/recon-w$(expr $WEEK + 1)
+git worktree add ../naze-intel feat/intel-w$(expr $WEEK + 1)
 ```
 
 ---
@@ -306,10 +306,10 @@ git worktree add ../bb-hunter-intel feat/intel-w$(expr $WEEK + 1)
 
 ```bash
 # main ブランチで Claude Code を起動
-cd ~/bb-hunter && claude
+cd ~/naze && claude
 
 # 以下を指示:
-"Agent Teams を使って、bb-hunter システムの統合テストを実行して。
+"Agent Teams を使って、Naze システムの統合テストを実行して。
 
 4つの teammate を起動:
 1. recon + discovery のスモークテスト (testphp.vulnweb.com に対して)

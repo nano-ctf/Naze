@@ -13,7 +13,7 @@ allowed-tools: Bash, Read, Write
 ### 1. インストールスクリプトを実行
 
 ```bash
-bash ${BB_HUNTER_ROOT}/scripts/install/install_all.sh 2>&1 | tee /tmp/bb_install_log.txt
+bash ${NAZE_ROOT}/scripts/install/install_all.sh 2>&1 | tee /tmp/naze_install_log.txt
 INSTALL_EXIT=$?
 ```
 
@@ -77,7 +77,7 @@ fi
 ### 4. CLAUDE.md のツールバージョン欄を更新
 
 ```bash
-bash ${BB_HUNTER_ROOT}/scripts/pt-common/health_check.sh \
+bash ${NAZE_ROOT}/scripts/pt-common/health_check.sh \
   | python3 -c "
 import json, sys
 data = json.load(sys.stdin)

@@ -35,7 +35,7 @@ Activate this skill when the user mentions any of the following:
 2. Verify authorization documentation is available
 3. Set output directory:
    ```
-   PROJECT_ROOT="${BB_HUNTER_ROOT}"
+   PROJECT_ROOT="${NAZE_ROOT}"
    OUTPUT_DIR="$PROJECT_ROOT/workspace/engagements/$ENGAGEMENT_ID/infra"
    SCRIPTS_INFRA="$PROJECT_ROOT/scripts/infra"
    SCRIPTS_AD="$PROJECT_ROOT/scripts/ad"

@@ -12,7 +12,7 @@ description: Mythos 流の「動作する PoC + 再現手順」自動生成ス�
 
 ## 目的
 
-Mythos が **first-attempt で動作する exploit** を 83% 生成できる所以は、確認した脆弱性に対して即座に再現可能な PoC を出力するから。pt-poc はこれを bb-hunter に実装する:
+Mythos が **first-attempt で動作する exploit** を 83% 生成できる所以は、確認した脆弱性に対して即座に再現可能な PoC を出力するから。pt-poc はこれを Naze に実装する:
 
 - 報告書に**そのまま貼り付けられる** PoC を生成
 - 3 形式 + README で受け手の環境に合わせて選択可能

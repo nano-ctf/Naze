@@ -20,7 +20,7 @@ memory: |
 
 ## 前提条件
 
-- プロジェクトルート: `${BB_HUNTER_ROOT}`
+- プロジェクトルート: `${NAZE_ROOT}`
 - スクリプトディレクトリ: `{project_root}/scripts/recon/`
 - 成果物保存先: `{project_root}/workspace/programs/{domain}/recon/`
 
@@ -31,7 +31,7 @@ memory: |
 ```bash
 # ドメイン変数の設定
 DOMAIN="<対象ドメイン>"
-PROJECT_ROOT="${BB_HUNTER_ROOT}"
+PROJECT_ROOT="${NAZE_ROOT}"
 RECON_DIR="$PROJECT_ROOT/workspace/programs/$DOMAIN/recon"
 SCRIPTS_DIR="$PROJECT_ROOT/scripts/recon"
 

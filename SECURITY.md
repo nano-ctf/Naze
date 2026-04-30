@@ -2,7 +2,7 @@
 
 ## Scope
 
-This policy covers **security vulnerabilities in the bb-hunter codebase itself**
+This policy covers **security vulnerabilities in the Naze codebase itself**
 (scripts, agents, skills, oracles, refinement strategies, PoC templates).
 
 ### In scope
@@ -12,14 +12,14 @@ This policy covers **security vulnerabilities in the bb-hunter codebase itself**
 - Secrets exposure (e.g. logging credentials, leaking tokens in checkpoints)
 - Scope-guard bypass (`hooks/scope-guard.sh` allowing out-of-scope targets)
 - Rate-limit bypass (`hooks/rate-limiter.sh` allowing DoS-like behavior)
-- Prompt injection against bb-hunter's own LLM-calling components that could
+- Prompt injection against Naze's own LLM-calling components that could
   cause it to scan outside scope or exfiltrate data
 - Dependency vulnerabilities that require immediate upstream action
 - Misleading or dangerous defaults (e.g. defaults that violate typical RoE)
 
 ### Out of scope
 
-- Vulnerabilities in **target systems** found *using* bb-hunter — those should be
+- Vulnerabilities in **target systems** found *using* Naze — those should be
   reported through the target's own responsible-disclosure channel (HackerOne,
   Intigriti, Bugcrowd, private contact, etc.)
 - Vulnerabilities in external tools bundled by `/install-tools` (subfinder,

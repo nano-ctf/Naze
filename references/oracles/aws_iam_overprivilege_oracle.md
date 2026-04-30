@@ -119,7 +119,7 @@ severity / 経路情報に使う。
 
 ### signal-i1: static_finding_no_assume_attempt
 - **criterion**: signal-a true、`assume_attempt.executed == false`
-- **推奨 refine**: `aws sts assume-role --role-arn <target> --role-session-name bb-hunter-test`
+- **推奨 refine**: `aws sts assume-role --role-arn <target> --role-session-name naze-test`
 
 ### signal-i2: assume_succeeds_no_meaningful_action
 - **criterion**: `assume_attempt.succeeded == true` だが取得 credentials で何もできない (sts:GetCallerIdentity しか通らない)
@@ -134,6 +134,6 @@ severity / 経路情報に使う。
 confirmed の場合:
 - 列挙: `aws iam list-roles | jq '.Roles[] | select(.AssumeRolePolicyDocument | tojson | contains("\"*\""))'`
 - 経路解析: `pmapper graph --account <id> create && pmapper query "preset privesc <principal>"`
-- 実証: `aws sts assume-role --role-arn <target> --role-session-name bb-hunter-test`
+- 実証: `aws sts assume-role --role-arn <target> --role-session-name naze-test`
 - 影響: 低特権 → Administrator 昇格、データ全件アクセス、cross-account pivot
 - 修復: 信頼ポリシーの principal を絞る、`aws:SourceArn` / `sts:ExternalId` / MFA 条件を必須化、`iam:PassRole` を resource constraint で絞る、SCP で sts:AssumeRole 制限

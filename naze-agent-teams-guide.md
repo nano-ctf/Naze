@@ -4,25 +4,25 @@
 
 ```bash
 # 1. プロジェクトディレクトリ作成
-mkdir -p ~/bb-hunter && cd ~/bb-hunter
+mkdir -p ~/naze && cd ~/naze
 git init
 
 # 2. 設計書を配置 (claude.ai からダウンロードした4ファイル)
-# - bb-automation-design-v3.md
-# - bb-automation-design-v4-delta.md
-# - bb-implementation-blueprint.md
-# - bb-parallel-development-guide.md
-cp ~/Downloads/bb-automation-design-v3.md .
-cp ~/Downloads/bb-automation-design-v4-delta.md .
-cp ~/Downloads/bb-implementation-blueprint.md .
-cp ~/Downloads/bb-parallel-development-guide.md .
+# - naze-automation-design-v3.md
+# - naze-automation-design-v4-delta.md
+# - naze-implementation-blueprint.md
+# - naze-parallel-development-guide.md
+cp ~/Downloads/naze-automation-design-v3.md .
+cp ~/Downloads/naze-automation-design-v4-delta.md .
+cp ~/Downloads/naze-implementation-blueprint.md .
+cp ~/Downloads/naze-parallel-development-guide.md .
 
 # 3. tmux インストール確認 (Agent Teams の split pane に必要)
 which tmux || sudo apt install -y tmux  # Ubuntu/Debian
 # macOS: brew install tmux
 
 # 4. tmux セッション開始
-tmux new-session -s bb-dev
+tmux new-session -s naze-dev
 
 # 5. Claude Code 起動
 claude
@@ -36,15 +36,15 @@ Claude Code に以下をそのまま貼り付け:
 
 ```
 このプロジェクトの設計書を読んでください:
-- bb-automation-design-v3.md
-- bb-automation-design-v4-delta.md
-- bb-implementation-blueprint.md
+- naze-automation-design-v3.md
+- naze-automation-design-v4-delta.md
+- naze-implementation-blueprint.md
 
 このシステムを Agent Teams で並列構築します。
 
 まず以下のディレクトリ構造を作成してください:
 
-bb-hunter/
+naze/
 ├── CLAUDE.md
 ├── settings.json
 ├── skills/

@@ -49,7 +49,7 @@ v4 は「何をテストするか」の設計としては網羅的になった�
 ## 3. プロジェクト構造 — Claude Code ネイティブ設計
 
 ```
-bb-hunter/                              # ← Plugin として配布
+naze/                              # ← Plugin として配布
 ├── CLAUDE.md                           # プロジェクトコンテキスト (全体の記憶)
 ├── settings.json                       # Hooks + MCP 設定
 ├── teams.json                          # Agent Teams 設定
@@ -422,10 +422,10 @@ allowed-tools: Task, Bash, Read, Write, WebSearch
 ```bash
 # crontab -e で設定
 # 毎日 AM 3:00 に差分チェックを自動実行
-0 3 * * * cd ~/bb-hunter && claude -p "/diff" --allowedTools Bash,Read,Write,Task 2>&1 | tee workspace/logs/diff_$(date +%Y%m%d).log
+0 3 * * * cd ~/naze && claude -p "/diff" --allowedTools Bash,Read,Write,Task 2>&1 | tee workspace/logs/diff_$(date +%Y%m%d).log
 
 # 毎週月曜 AM 6:00 にフル Recon を再実行
-0 6 * * 1 cd ~/bb-hunter && claude -p "/recon all-active" --allowedTools Bash,Read,Write,Task 2>&1 | tee workspace/logs/recon_$(date +%Y%m%d).log
+0 6 * * 1 cd ~/naze && claude -p "/recon all-active" --allowedTools Bash,Read,Write,Task 2>&1 | tee workspace/logs/recon_$(date +%Y%m%d).log
 ```
 
 ### 4.7 MCP Servers — 外部連携
@@ -455,9 +455,9 @@ allowed-tools: Task, Bash, Read, Write, WebSearch
 ### 4.8 Plugin パッケージング — 配布
 
 ```bash
-# bb-hunter を Plugin としてパッケージ
+# Naze を Plugin としてパッケージ
 # 他のハンターが 1コマンドでインストール可能に
-claude plugin create bb-hunter \
+claude plugin create naze \
   --skills skills/ \
   --agents agents/ \
   --commands commands/ \
@@ -616,9 +616,9 @@ claude "以下を実装して:
 フル活用したシステムを構築してください。
 
 設計書:
-- bb-automation-design-v3.md (基盤設計)
-- bb-automation-design-v4-delta.md (最新手法の追加)
-- bb-implementation-blueprint.md (本ファイル、実装方法)
+- naze-automation-design-v3.md (基盤設計)
+- naze-automation-design-v4-delta.md (最新手法の追加)
+- naze-implementation-blueprint.md (本ファイル、実装方法)
 
 実装順序: Week 1 → Week 5 の順で進めてください。
 各 Week の完了後に動作確認を行い、問題があれば修正してから次に進みます。

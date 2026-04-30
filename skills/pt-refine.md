@@ -13,7 +13,7 @@ description: Mythos 流の「Iterative Refine Loop」。oracle が inconclusive 
 ## 目的
 
 Mythos が **first-attempt 83% PoC 成功率** を達成できたのは、1 回の試行で諦めず、結果を読んで payload を進化させて再試行するループを持っているから。
-pt-refine はこのループを bb-hunter に実装する:
+pt-refine はこのループを Naze に実装する:
 
 ```
 tier 1 payload → oracle → inconclusive?

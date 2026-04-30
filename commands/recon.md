@@ -17,7 +17,7 @@ $ARGUMENTS をターゲットドメインとして偵察を実行します。
 
 ```bash
 DOMAIN="$ARGUMENTS"
-PROJECT_ROOT="${BB_HUNTER_ROOT}"
+PROJECT_ROOT="${NAZE_ROOT}"
 OUTPUT_DIR="$PROJECT_ROOT/workspace/programs/$DOMAIN/recon"
 SCRIPTS_DIR="$PROJECT_ROOT/scripts/recon"
 ```
@@ -39,7 +39,7 @@ mkdir -p "$OUTPUT_DIR"
 chmod +x "$SCRIPTS_DIR"/*.sh
 
 echo "======================================"
-echo "  BB Hunter - Recon"
+echo "  Naze - Recon"
 echo "  Target: $DOMAIN"
 echo "  Output: $OUTPUT_DIR"
 echo "======================================"

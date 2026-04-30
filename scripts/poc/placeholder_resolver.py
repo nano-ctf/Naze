@@ -81,7 +81,7 @@ def build_placeholders(hyp: dict, oracle: dict, timestamp: str) -> dict[str, str
                 break
 
     url_encoded = urllib.parse.quote(payload, safe="")
-    canary = hyp.get("canary_token") or oracle.get("canary_token") or f"bb{datetime.utcnow().strftime('%H%M%S')}"
+    canary = hyp.get("canary_token") or oracle.get("canary_token") or f"nz{datetime.utcnow().strftime('%H%M%S')}"
     oob_session = (
         oracle.get("oob_session")
         or hyp.get("oob_session")

@@ -12,7 +12,7 @@ an evaluator-ready test_result.json that includes probes and their responses.
 This runner then dispatches hardcoded evaluators per vuln_type (see below).
 
 The reason for Python over pure shell: JSON/regex/timing logic is much less
-error-prone here, and the testing environment bb-hunter runs in (WSL) has
+error-prone here, and the testing environment naze runs in (WSL) has
 python3 available.
 """
 import argparse

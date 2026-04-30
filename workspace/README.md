@@ -1,6 +1,6 @@
 # workspace/ — ローカル実行結果の保存先
 
-このディレクトリには bb-hunter の実行結果 (recon データ, hypothesis, findings, PoC 等) が保存されます。
+このディレクトリには Naze の実行結果 (recon データ, hypothesis, findings, PoC 等) が保存されます。
 
 ## ⚠️ このディレクトリは公開されません
 

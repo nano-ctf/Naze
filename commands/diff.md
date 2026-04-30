@@ -178,7 +178,7 @@ for DOMAIN in "${ACTIVE_PROGRAMS[@]}"; do
     if [[ -n "$SLACK_WEBHOOK_URL" ]]; then
       curl -s -X POST "$SLACK_WEBHOOK_URL" \
         -H 'Content-Type: application/json' \
-        -d "{\"text\": \"[bb-hunter diff] $SLACK_MESSAGE\"}" > /dev/null
+        -d "{\"text\": \"[naze diff] $SLACK_MESSAGE\"}" > /dev/null
       echo "[SLACK] 通知送信: $SLACK_MESSAGE"
     else
       echo "[NOTIFY] $SLACK_MESSAGE"

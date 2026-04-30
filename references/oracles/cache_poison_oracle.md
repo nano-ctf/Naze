@@ -10,7 +10,7 @@ description: Web Cache Poisoning (unkeyed header / parameter による third-par
 
 ```json
 {
-  "canary": "bbcp9f1c",
+  "canary": "nzcp9f1c",
   "baseline": {
     "request": {"method": "GET", "url": "/", "headers": {}},
     "response": {
@@ -22,22 +22,22 @@ description: Web Cache Poisoning (unkeyed header / parameter による third-par
   "poison_probe": {
     "request": {
       "method": "GET",
-      "url": "/?cb=bbcp9f1c",
-      "headers": {"X-Forwarded-Host": "evil.example.com.bbcp9f1c"}
+      "url": "/?cb=nzcp9f1c",
+      "headers": {"X-Forwarded-Host": "evil.example.com.nzcp9f1c"}
     },
     "response": {
       "status": 200,
       "headers": {"X-Cache": "MISS", "Cache-Control": "public,max-age=300"},
-      "body": "<title>example.com</title>... <link href=\"https://evil.example.com.bbcp9f1c/main.css\">"
+      "body": "<title>example.com</title>... <link href=\"https://evil.example.com.nzcp9f1c/main.css\">"
     }
   },
   "third_party_fetch": {
     "description": "別 IP / 別セッションで同じ URL を取得 (poison が cached されたか確認)",
-    "request": {"method": "GET", "url": "/?cb=bbcp9f1c", "headers": {}},
+    "request": {"method": "GET", "url": "/?cb=nzcp9f1c", "headers": {}},
     "response": {
       "status": 200,
       "headers": {"X-Cache": "HIT"},
-      "body": "<title>example.com</title>... <link href=\"https://evil.example.com.bbcp9f1c/main.css\">"
+      "body": "<title>example.com</title>... <link href=\"https://evil.example.com.nzcp9f1c/main.css\">"
     }
   },
   "third_party_root_check": {
@@ -52,7 +52,7 @@ description: Web Cache Poisoning (unkeyed header / parameter による third-par
 
 ### signal-a: poison_payload_reflected
 - **evaluator**: `body_grep`
-- **criterion**: `poison_probe.response.body` に canary 文字列 (`bbcp9f1c`) または attacker host が含まれる
+- **criterion**: `poison_probe.response.body` に canary 文字列 (`nzcp9f1c`) または attacker host が含まれる
 - **false_positive_guards**:
   - baseline.response.body には canary が含まれない
   - canary は 6 文字以上のランダム英数で偶発出現を排除

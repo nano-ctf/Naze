@@ -17,7 +17,7 @@ $ARGUMENTS をターゲットドメインとして攻撃仮説を構築します
 
 ```bash
 DOMAIN="$ARGUMENTS"
-PROJECT_ROOT="${BB_HUNTER_ROOT}"
+PROJECT_ROOT="${NAZE_ROOT}"
 RECON_DIR="$PROJECT_ROOT/workspace/programs/$DOMAIN/recon"
 DISC_DIR="$PROJECT_ROOT/workspace/programs/$DOMAIN/discovery"
 HYPO_DIR="$PROJECT_ROOT/workspace/programs/$DOMAIN/hypotheses"
@@ -53,7 +53,7 @@ Recon/Discovery の結果が `workspace/programs/<domain>/` に存在するこ�
 mkdir -p "$HYPO_DIR"
 
 echo "======================================"
-echo "  BB Hunter - Hypothesis Engine"
+echo "  Naze - Hypothesis Engine"
 echo "  Target: $DOMAIN"
 echo "  Output: $HYPO_DIR"
 echo "======================================"

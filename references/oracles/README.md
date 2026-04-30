@@ -6,7 +6,7 @@ Mythos の「Address Sanitizer = perfect crash oracle」原則を Web pentest �
 ## なぜ Oracle が重要か
 
 Mythos が Cybench 100% / PoC first-attempt 83% を達成できたのは ASan のような「構造的に false positive を出さない oracle」を使っているから。
-bb-hunter の Web pentest でも同じ厳格さを適用することで:
+Naze の Web pentest でも同じ厳格さを適用することで:
 - LLM の hallucination による false positive を構造的に排除
 - 仮説の confirmed/refuted 判定が再現可能 (決定論的)
 - tester agent 間で判定基準のブレがなくなる

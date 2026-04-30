@@ -32,8 +32,8 @@ description: S3 Public Bucket (匿名 list/read/write) の機械的判定基準
     "executed": true,
     "request": {
       "method": "PUT",
-      "url": "https://example-prod-uploads.s3.amazonaws.com/bb-hunter-write-canary-{token}.txt",
-      "body": "bb-hunter-canary"
+      "url": "https://example-prod-uploads.s3.amazonaws.com/naze-write-canary-{token}.txt",
+      "body": "naze-canary"
     },
     "response": {"status": 403}
   },

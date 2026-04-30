@@ -22,7 +22,7 @@ description: Bug Bounty 偵察を実行。サブドメイン列挙、DNS解決�
 2. スコープ確認: 対象がBug Bountyプログラムのスコープ内か確認
 3. 出力ディレクトリ設定:
    ```
-   PROJECT_ROOT="${BB_HUNTER_ROOT}"
+   PROJECT_ROOT="${NAZE_ROOT}"
    OUTPUT_DIR="$PROJECT_ROOT/workspace/programs/$DOMAIN/recon"
    SCRIPTS="$PROJECT_ROOT/scripts/recon"
    ```

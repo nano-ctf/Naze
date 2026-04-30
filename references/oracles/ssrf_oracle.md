@@ -10,20 +10,20 @@ description: SSRF の機械的判定基準 (OOB callback を primary oracle に�
 
 ```json
 {
-  "interactsh_session": "bbssrf93x.interactsh.com",
-  "canary_token": "bbssrf93x",
+  "interactsh_session": "nzssrf93x.interactsh.com",
+  "canary_token": "nzssrf93x",
   "baseline": {
     "request": {"method": "POST", "url": "/webhook", "body": {"url": "https://example.com/feed"}},
     "response": {"status": 200, "timing_ms": 450}
   },
   "oob_probe": {
-    "request": {"method": "POST", "url": "/webhook", "body": {"url": "https://bbssrf93x.interactsh.com/probe"}},
+    "request": {"method": "POST", "url": "/webhook", "body": {"url": "https://nzssrf93x.interactsh.com/probe"}},
     "response": {"status": 200, "timing_ms": 520}
   },
   "oob_check": {
     "callbacks_received": 1,
     "callback_details": [
-      {"type": "DNS", "source_ip": "<TARGET_SERVER_IP>", "timestamp_delta_s": 1.2, "raw_query": "bbssrf93x.interactsh.com"}
+      {"type": "DNS", "source_ip": "<TARGET_SERVER_IP>", "timestamp_delta_s": 1.2, "raw_query": "nzssrf93x.interactsh.com"}
     ],
     "observation_window_seconds": 60
   },

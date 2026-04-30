@@ -61,14 +61,14 @@ done
 ```
 # canary を put し、即座に削除
 TOKEN=$(openssl rand -hex 8)
-curl -X PUT --data "bb-hunter-canary-${TOKEN}" \
-  https://<bucket>.s3.amazonaws.com/bb-hunter-write-canary-${TOKEN}.txt
+curl -X PUT --data "naze-canary-${TOKEN}" \
+  https://<bucket>.s3.amazonaws.com/naze-write-canary-${TOKEN}.txt
 
 # 確認
-curl -sS https://<bucket>.s3.amazonaws.com/bb-hunter-write-canary-${TOKEN}.txt
+curl -sS https://<bucket>.s3.amazonaws.com/naze-write-canary-${TOKEN}.txt
 
 # 後始末 (必須)
-aws s3 rm s3://<bucket>/bb-hunter-write-canary-${TOKEN}.txt
+aws s3 rm s3://<bucket>/naze-write-canary-${TOKEN}.txt
 ```
 
 **成功条件**: signal-c (PUT 200/204 + 直後 GET で同 body)。

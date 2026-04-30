@@ -1,8 +1,8 @@
-# bb-hunter custom gitleaks config
+# naze custom gitleaks config
 # Extends default rules with project-specific patterns that should never appear
 # in the public repo.
 
-title = "bb-hunter secrets scan"
+title = "naze secrets scan"
 
 [extend]
 # Inherit all default gitleaks rules (AWS, GitHub, GCP, Azure, Stripe, etc.)
@@ -21,15 +21,15 @@ tags = ["google", "firebase", "key"]
 
 [[rules]]
 id = "personal-path-yugem"
-description = "Personal local path (yugem) — genericize to ${BB_HUNTER_ROOT}"
+description = "Personal local path (yugem) — genericize to ${NAZE_ROOT}"
 regex = '''/mnt/c/Users/yugem'''
 keywords = ["yugem"]
 tags = ["personal", "local-path"]
 
 [[rules]]
 id = "personal-path-pentest-user"
-description = "Personal local path (pentest user) — genericize to ${BB_HUNTER_ROOT}"
-regex = '''(/mnt/c/Users/pentest|C:\\Users\\pentest)/Desktop/bb-hunter'''
+description = "Personal local path (pentest user) — genericize to ${NAZE_ROOT}"
+regex = '''(/mnt/c/Users/pentest|C:\\Users\\pentest)/Desktop/naze'''
 keywords = ["pentest"]
 tags = ["personal", "local-path"]
 
@@ -50,7 +50,7 @@ paths = [
     "examples/**",          # sanitized samples use example.com etc.
     "references/**",        # Oracle definitions contain example payloads
     "workspace/**",         # gitignored anyway, but double-safety
-    "bb-automation-design-*.md",  # design docs mention example targets
+    "naze-automation-design-*.md",  # design docs mention example targets
 ]
 
 # Allow placeholder-looking strings inside Oracle / PoC templates

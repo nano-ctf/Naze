@@ -16,7 +16,7 @@ Environment variables:
   BB_METHOD         HTTP method to use (default: GET)
   BB_EXTRA_PARAMS   Colon-separated additional parameter names to test
   BB_WORDLIST       Custom parameter wordlist file (one param per line)
-  BB_REFLECTION_VAL Value to inject for reflection detection (default: bb_refl_7x3k)
+  NAZE_REFLECTION_VAL Value to inject for reflection detection (default: naze_refl_7x3k)
 
 Exit codes:
   0  Success
@@ -44,7 +44,7 @@ mkdir -p "$OUTPUT_DIR"
 
 TOKEN_USER="${BB_TOKEN_USER:-}"
 METHOD="${BB_METHOD:-GET}"
-REFLECTION_VAL="${BB_REFLECTION_VAL:-bb_refl_7x3k}"
+REFLECTION_VAL="${NAZE_REFLECTION_VAL:-naze_refl_7x3k}"
 TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
 # Build auth args

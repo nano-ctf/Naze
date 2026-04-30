@@ -1,10 +1,10 @@
-# BB Hunter (日本語版)
+# Naze (日本語版)
 
 > 🌐 **English version**: [README.md](README.md)
 
 > ## ⚠️ AUTHORIZED USE ONLY — 認可された使用のみ
 >
-> bb-hunter はペネトレーションテスト自動化ツールです。
+> Naze はペネトレーションテスト自動化ツールです。
 > **ターゲットシステムの所有者から明示的な書面での許可を得ていない場合、使用は違法です。**
 >
 > ほぼ全ての国で不正アクセスは犯罪とされています:
@@ -137,15 +137,15 @@ Anthropic の **Claude Mythos** が示した「**コードを読んで仮説を�
 ### 0. リポジトリをクローンして環境変数を設定
 
 ```bash
-git clone https://github.com/<user>/bb-hunter.git
-cd bb-hunter
-export BB_HUNTER_ROOT=$(pwd)
+git clone https://github.com/<user>/naze.git
+cd naze
+export NAZE_ROOT=$(pwd)
 
 # Claude Code でこのディレクトリを開く
 # (シェル起動時に自動設定したい場合は .bashrc / .zshrc に export を追加)
 ```
 
-**重要**: `BB_HUNTER_ROOT` は全てのコマンド/スキル/エージェントが参照するプロジェクトルート環境変数です。未設定だとスクリプトが動作しません。
+**重要**: `NAZE_ROOT` は全てのコマンド/スキル/エージェントが参照するプロジェクトルート環境変数です。未設定だとスクリプトが動作しません。
 
 ### 1. ツールをインストール
 
@@ -287,7 +287,7 @@ export BB_HUNTER_ROOT=$(pwd)
 
 ## 3 つの精度向上機構
 
-従来の自動ペンテストは「全部のテンプレを投げる → 誤検知だらけ → 手で取捨選択」だった。bb-hunter は 3 段階の仕組みで精度を上げる。**これらの機構は Web・AD・Infra・Cloud・LLM すべての tester で共通に動作する**。
+従来の自動ペンテストは「全部のテンプレを投げる → 誤検知だらけ → 手で取捨選択」だった。Naze は 3 段階の仕組みで精度を上げる。**これらの機構は Web・AD・Infra・Cloud・LLM すべての tester で共通に動作する**。
 
 ### 機構 1: 段階別仮説-検証ループ (pt-verify)
 
@@ -480,13 +480,13 @@ Victim の実データは **placeholder (`{VICTIM_USER_ID}` 等)** として残�
 ## ディレクトリ構成
 
 ```
-bb-hunter/
+naze/
 ├── CLAUDE.md                         # Claude Code の操作ルール (全体ガイドライン)
 ├── README.md                         # 本ファイル
-├── bb-automation-design-v3.md        # 設計ドキュメント v3 (3-stage chunking)
-├── bb-automation-design-v4-delta.md  # v4 追加機能 (+11 attack types + AI/LLM)
-├── bb-implementation-blueprint.md    # アーキテクチャ設計書
-├── bb-agent-teams-guide.md           # エージェント連携ガイド
+├── naze-automation-design-v3.md        # 設計ドキュメント v3 (3-stage chunking)
+├── naze-automation-design-v4-delta.md  # v4 追加機能 (+11 attack types + AI/LLM)
+├── naze-implementation-blueprint.md    # アーキテクチャ設計書
+├── naze-agent-teams-guide.md           # エージェント連携ガイド
 ├── teams.json                        # エージェント編成設定
 │
 ├── commands/                         # /xxx コマンド定義 (12 コマンド)
@@ -677,7 +677,7 @@ bash scripts/tracker/accuracy_report.sh
 
 ### Q3. なぜ「仮説駆動」が重要なのか?
 
-従来の自動スキャナー (nuclei, Burp Scanner 等) は全テンプレを端から投げるので、同じ脆弱性を多数のハンターが重複発見する ("duplication risk")。仮説駆動 = まず「このアプリの文脈ならこういう脆弱性が隠れていそう」と推論してから狙い撃ちするので、**他ハンターが見逃した脆弱性** に辿り着ける確率が上がる。bb-hunter では `duplication_risk` を `priority_score` に組み込んでいる。
+従来の自動スキャナー (nuclei, Burp Scanner 等) は全テンプレを端から投げるので、同じ脆弱性を多数のハンターが重複発見する ("duplication risk")。仮説駆動 = まず「このアプリの文脈ならこういう脆弱性が隠れていそう」と推論してから狙い撃ちするので、**他ハンターが見逃した脆弱性** に辿り着ける確率が上がる。Naze では `duplication_risk` を `priority_score` に組み込んでいる。
 
 ### Q4. `--no-verify` / `--no-refine` / `--no-poc` はいつ使う?
 
@@ -748,9 +748,9 @@ LLM が確率的なので `prompt_injection_oracle.md` は 3/5 再現性判定�
 ## 参考資料
 
 - `CLAUDE.md` — Claude Code 全体ガイドライン
-- `bb-automation-design-v3.md` — 3-stage chunking アーキテクチャ
-- `bb-automation-design-v4-delta.md` — v4 追加機能 (+11 attack types + AI/LLM)
-- `bb-implementation-blueprint.md` — Subagent + Hook + Skill 設計
-- `bb-agent-teams-guide.md` — エージェント連携パターン
+- `naze-automation-design-v3.md` — 3-stage chunking アーキテクチャ
+- `naze-automation-design-v4-delta.md` — v4 追加機能 (+11 attack types + AI/LLM)
+- `naze-implementation-blueprint.md` — Subagent + Hook + Skill 設計
+- `naze-agent-teams-guide.md` — エージェント連携パターン
 - [Claude Mythos Preview (red.anthropic.com)](https://red.anthropic.com/2026/mythos-preview/) — 本システムの精度向上機構の参考元
 - [Project Glasswing](https://www.anthropic.com/glasswing) — Mythos の配布形態

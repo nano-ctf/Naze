@@ -33,7 +33,7 @@ Recon/Discovery フェーズで収集した全データを分析し、脆弱性�
 
 ## 前提条件
 
-- プロジェクトルート: `${BB_HUNTER_ROOT}`
+- プロジェクトルート: `${NAZE_ROOT}`
 - 入力データ: `{project_root}/workspace/programs/{domain}/recon/` および `{project_root}/workspace/programs/{domain}/discovery/`
 - 成果物保存先: `{project_root}/workspace/programs/{domain}/hypotheses/`
 - 精度メトリクス: `{project_root}/workspace/metrics/hypothesis_accuracy.json`
@@ -75,7 +75,7 @@ Recon/Discovery フェーズで収集した全データを分析し、脆弱性�
 
 ```bash
 DOMAIN="<対象ドメイン>"
-PROJECT_ROOT="${BB_HUNTER_ROOT}"
+PROJECT_ROOT="${NAZE_ROOT}"
 RECON_DIR="$PROJECT_ROOT/workspace/programs/$DOMAIN/recon"
 DISC_DIR="$PROJECT_ROOT/workspace/programs/$DOMAIN/discovery"
 HYPO_DIR="$PROJECT_ROOT/workspace/programs/$DOMAIN/hypotheses"

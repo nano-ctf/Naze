@@ -20,7 +20,7 @@ Reconフェーズで収集した情報を元に、攻撃対象領域を最大限
 
 ## 前提条件
 
-- プロジェクトルート: `${BB_HUNTER_ROOT}`
+- プロジェクトルート: `${NAZE_ROOT}`
 - スクリプトディレクトリ: `{project_root}/scripts/discovery/`
 - 成果物保存先: `{project_root}/workspace/programs/{domain}/discovery/`
 - Reconの成果物: `{project_root}/workspace/programs/{domain}/recon/`
@@ -31,7 +31,7 @@ Reconフェーズで収集した情報を元に、攻撃対象領域を最大限
 
 ```bash
 DOMAIN="<対象ドメイン>"
-PROJECT_ROOT="${BB_HUNTER_ROOT}"
+PROJECT_ROOT="${NAZE_ROOT}"
 RECON_DIR="$PROJECT_ROOT/workspace/programs/$DOMAIN/recon"
 DISC_DIR="$PROJECT_ROOT/workspace/programs/$DOMAIN/discovery"
 SCRIPTS_DIR="$PROJECT_ROOT/scripts/discovery"

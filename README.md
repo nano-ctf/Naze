@@ -1,10 +1,10 @@
-# BB Hunter
+# Naze
 
 > 🌏 **日本語版**: [README_JP.md](README_JP.md)
 
 > ## ⚠️ AUTHORIZED USE ONLY
 >
-> bb-hunter is a penetration testing automation platform.
+> Naze is a penetration testing automation platform.
 > **Using it against systems without explicit written authorization from the owner is illegal in most jurisdictions.**
 >
 > Unauthorized access is criminalized almost everywhere:
@@ -33,7 +33,7 @@
 
 **A hypothesis-driven pentest automation platform** that integrates 7 domains — Web, Active Directory, Cloud, Infrastructure, Post-exploitation, Compliance, LLM — and runs inside Claude Code.
 
-Built on the methodology that Anthropic's **Claude Mythos** demonstrated: "**read code, form a hypothesis, run it to confirm, and output a working PoC**." BB Hunter applies this to penetration testing at large. The system is composed of 12 commands, 14 skills, and 12 specialist agents.
+Built on the methodology that Anthropic's **Claude Mythos** demonstrated: "**read code, form a hypothesis, run it to confirm, and output a working PoC**." Naze applies this to penetration testing at large. The system is composed of 12 commands, 14 skills, and 12 specialist agents.
 
 ---
 
@@ -73,7 +73,7 @@ Built on the methodology that Anthropic's **Claude Mythos** demonstrated: "**rea
 
 ### Why it differs from conventional automation
 
-- **No blind execution**: instead of firing every nuclei template, bb-hunter is **hypothesis-driven** — form a theory first, then verify.
+- **No blind execution**: instead of firing every nuclei template, Naze is **hypothesis-driven** — form a theory first, then verify.
 - **No LLM subjectivity in verdicts**: every vulnerability judgement is made by **machine-decidable boolean criteria** (regex, timing delta, OOB callback, HTTP status). This is the "Address Sanitizer as crash oracle" principle that Mythos championed, ported to the web domain.
 - **Accuracy improves over time**: every verdict is written to metrics and feeds back into confidence calibration for future runs.
 - **PoCs are written for you**: every confirmed finding yields an immediately reproducible exploit script (you can paste it straight into a report).
@@ -137,15 +137,15 @@ Tests system-prompt leak, indirect injection, and tool abuse. Because LLMs are p
 ### 0. Clone and set the project-root environment variable
 
 ```bash
-git clone https://github.com/<user>/bb-hunter.git
-cd bb-hunter
-export BB_HUNTER_ROOT=$(pwd)
+git clone https://github.com/<user>/naze.git
+cd naze
+export NAZE_ROOT=$(pwd)
 
 # Open this directory in Claude Code.
 # To set this automatically in every shell, add the export to ~/.bashrc or ~/.zshrc.
 ```
 
-**Critical**: `BB_HUNTER_ROOT` is the project-root environment variable referenced by every command, skill, and agent. Scripts will not work if it is unset.
+**Critical**: `NAZE_ROOT` is the project-root environment variable referenced by every command, skill, and agent. Scripts will not work if it is unset.
 
 ### 1. Install tools
 
@@ -272,7 +272,7 @@ Results are written to `workspace/programs/<target>/` or `workspace/engagements/
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
-★ = BB Hunter's accuracy-improvement mechanisms (detailed below).
+★ = Naze's accuracy-improvement mechanisms (detailed below).
 
 ### Components
 
@@ -288,7 +288,7 @@ Results are written to `workspace/programs/<target>/` or `workspace/engagements/
 
 ## The Three Accuracy Mechanisms
 
-Traditional automation is "fire every template → drown in false positives → triage by hand." BB Hunter takes a three-layer approach. **These mechanisms apply uniformly across Web / AD / Infra / Cloud / LLM testers.**
+Traditional automation is "fire every template → drown in false positives → triage by hand." Naze takes a three-layer approach. **These mechanisms apply uniformly across Web / AD / Infra / Cloud / LLM testers.**
 
 ### Mechanism 1 — Per-stage Hypothesize-Verify Loop (pt-verify)
 
@@ -309,7 +309,7 @@ verdict = confirmed / refuted / unknown
 
 ### Mechanism 2 — Mythos-style Crash Oracle (pt-oracle)
 
-**LLM subjectivity is eliminated**; every vulnerability verdict is decided by **machine-decidable boolean criteria**. This is the single biggest reason Mythos achieved Cybench 100% and autonomously rediscovered CVE-2026-4747 (a 17-year-old FreeBSD RCE) — "use Address Sanitizer as a perfect crash oracle." BB Hunter imports this principle into Web / Infra / AD / Cloud testing.
+**LLM subjectivity is eliminated**; every vulnerability verdict is decided by **machine-decidable boolean criteria**. This is the single biggest reason Mythos achieved Cybench 100% and autonomously rediscovered CVE-2026-4747 (a 17-year-old FreeBSD RCE) — "use Address Sanitizer as a perfect crash oracle." Naze imports this principle into Web / Infra / AD / Cloud testing.
 
 Each vulnerability type defines three signal groups:
 
@@ -360,7 +360,7 @@ Each ships with a matching `references/refinement_strategies/<type>_refinement.m
 
 ### Mechanism 3 — Iterative Refine Loop (pt-refine)
 
-When the oracle returns `inconclusive`, BB Hunter **evolves the payload up to 4 times within a single hypothesis**. This is why Mythos reached an 83% first-attempt PoC success rate.
+When the oracle returns `inconclusive`, Naze **evolves the payload up to 4 times within a single hypothesis**. This is why Mythos reached an 83% first-attempt PoC success rate.
 
 ```
 iter 1 (Tier 1: Canonical)
@@ -478,14 +478,14 @@ Installed by `/install-tools`:
 ## Directory Layout
 
 ```
-bb-hunter/
+naze/
 ├── CLAUDE.md                         # Global Claude Code operating rules
 ├── README.md                         # This file
 ├── README_JP.md                      # Japanese version
-├── bb-automation-design-v3.md        # Design doc v3 (3-stage chunking)
-├── bb-automation-design-v4-delta.md  # v4 delta (+11 attack types + AI/LLM)
-├── bb-implementation-blueprint.md    # Architecture blueprint
-├── bb-agent-teams-guide.md           # Agent-teams guide
+├── naze-automation-design-v3.md        # Design doc v3 (3-stage chunking)
+├── naze-automation-design-v4-delta.md  # v4 delta (+11 attack types + AI/LLM)
+├── naze-implementation-blueprint.md    # Architecture blueprint
+├── naze-agent-teams-guide.md           # Agent-teams guide
 ├── teams.json                        # Agent team configuration
 │
 ├── commands/                         # /xxx command definitions (12)
@@ -623,7 +623,7 @@ Pinpoints whether accuracy loss is in recon inference, hypothesis generation, or
   "avg_iterations_to_confirm": 1.67
 }
 ```
-`confirmed_at_iter_1 / total_hypotheses_refined` is BB Hunter's proxy for **Mythos' "first-attempt 83%" metric**.
+`confirmed_at_iter_1 / total_hypotheses_refined` is Naze's proxy for **Mythos' "first-attempt 83%" metric**.
 
 ### Preflight savings (`preflight_savings`)
 ```json
@@ -676,7 +676,7 @@ See [Representative Use Cases](#representative-use-cases).
 
 ### Q3. Why "hypothesis-driven"?
 
-Conventional scanners (nuclei, Burp Scanner, etc.) fire every template, so different hunters keep finding the same issues ("duplication risk"). A hypothesis-driven approach asks "given this app's context, what vulnerabilities are most likely hiding?" and then targets those — you're more likely to catch what other hunters missed. BB Hunter folds `duplication_risk` directly into `priority_score`.
+Conventional scanners (nuclei, Burp Scanner, etc.) fire every template, so different hunters keep finding the same issues ("duplication risk"). A hypothesis-driven approach asks "given this app's context, what vulnerabilities are most likely hiding?" and then targets those — you're more likely to catch what other hunters missed. Naze folds `duplication_risk` directly into `priority_score`.
 
 ### Q4. When to use `--no-verify` / `--no-refine` / `--no-poc`?
 
@@ -686,7 +686,7 @@ Conventional scanners (nuclei, Burp Scanner, etc.) fire every template, so diffe
 
 ### Q5. How close is this to Mythos?
 
-| Mythos capability | BB Hunter status |
+| Mythos capability | Naze status |
 |-------------------|------------------|
 | Machine-decidable crash oracle (ASan-equivalent) | ✅ 12 Web vuln types + 5 Infra/AD/Cloud (SMB Signing, Kerberoast, ADCS ESC1, S3 Public Bucket, AWS IAM Overprivilege) |
 | Iterative refine loop (read → adjust → retry) | ✅ 4 tiers × max 4 iterations |
@@ -747,9 +747,9 @@ Default is 10 req/s with adaptive mode (auto-slow on 429). A 3–5s wait is inse
 ## References
 
 - `CLAUDE.md` — Global Claude Code operating rules
-- `bb-automation-design-v3.md` — 3-stage chunking architecture
-- `bb-automation-design-v4-delta.md` — v4 delta (+11 attack types + AI/LLM)
-- `bb-implementation-blueprint.md` — Subagent + Hook + Skill design
-- `bb-agent-teams-guide.md` — Agent-teams patterns
+- `naze-automation-design-v3.md` — 3-stage chunking architecture
+- `naze-automation-design-v4-delta.md` — v4 delta (+11 attack types + AI/LLM)
+- `naze-implementation-blueprint.md` — Subagent + Hook + Skill design
+- `naze-agent-teams-guide.md` — Agent-teams patterns
 - [Claude Mythos Preview (red.anthropic.com)](https://red.anthropic.com/2026/mythos-preview/) — origin of the accuracy-improvement mechanisms
 - [Project Glasswing](https://www.anthropic.com/glasswing) — Mythos distribution
