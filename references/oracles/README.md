@@ -56,18 +56,18 @@ inconclusive_signals:
 
 ## Evaluator 種別
 
-| evaluator | 評価方法 | スクリプト |
-|-----------|---------|----------|
-| `http_status` | HTTP ステータスコードの等値/範囲判定 | `eval_http_status.sh` |
-| `body_grep` | レスポンスボディの正規表現マッチ | `eval_body_grep.sh` |
-| `header_grep` | レスポンスヘッダーの正規表現マッチ | `eval_header_grep.sh` |
-| `timing_delta` | baseline とのタイミング差 (ms) | `eval_timing.sh` |
-| `oob_callback` | Interactsh への callback 着信 | `eval_oob.sh` |
-| `response_hash_diff` | レスポンスハッシュの A/B 差異 | `eval_hash_diff.sh` |
-| `json_path` | JSON フィールドの値検査 | `eval_jsonpath.sh` |
-| `dom_sink` | JS での sink 到達性 (DOM parse + static trace) | `eval_dom_sink.sh` |
+| evaluator | 評価方法 | 実装 |
+|-----------|---------|------|
+| `http_status` | HTTP ステータスコードの等値/範囲判定 | `oracle_runner.py: http_status()` |
+| `body_grep` | レスポンスボディの正規表現マッチ | `oracle_runner.py: body_grep()` |
+| `header_grep` | レスポンスヘッダーの正規表現マッチ | `oracle_runner.py: header_grep()` |
+| `timing_delta` | baseline とのタイミング差 (ms) | `oracle_runner.py: timing_delta()` |
+| `oob_callback` | Interactsh への callback 着信 | `oracle_runner.py: oob_callback()` |
+| `response_hash_diff` | レスポンスハッシュの A/B 差異 | `oracle_runner.py: response_hash_diff()` |
+| `json_path` | JSON フィールドの値検査 | `oracle_runner.py: json_path()` |
+| `dom_sink` | JS での sink 到達性 (DOM parse + static trace) | `oracle_runner.py: dom_sink()` |
 
-これら evaluator は `scripts/oracles/` 配下に実装、`apply_oracle.sh` から dispatch される。
+すべての evaluator は `scripts/oracles/oracle_runner.py` に実装され、`apply_oracle.sh` から呼び出される。
 
 ## 一覧 (vuln type × oracle ファイル)
 

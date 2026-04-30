@@ -79,4 +79,17 @@ bash scripts/refinement/refine_loop.sh \
 | SSRF | `ssrf_refinement.md` |
 | SSTI | `ssti_refinement.md` |
 | RCE | `rce_refinement.md` |
+| Auth Bypass | `auth_bypass_refinement.md` |
+| CORS | `cors_refinement.md` |
+| LFI | `lfi_refinement.md` |
+| Open Redirect | `open_redirect_refinement.md` |
+| Prompt Injection | `prompt_injection_refinement.md` |
+| Race Condition | `race_refinement.md` |
+| Cache Poisoning | `cache_poison_refinement.md` |
+| HTTP Smuggling | `http_smuggling_refinement.md` |
+| Infra: SMB Signing | `smb_signing_refinement.md` |
+| AD: Kerberoast | `kerberoast_refinement.md` |
+| AD: ADCS ESC1 | `adcs_esc1_refinement.md` |
+| Cloud: S3 Public | `s3_public_bucket_refinement.md` |
+| Cloud: AWS IAM | `aws_iam_overprivilege_refinement.md` |
 | その他 | generic_refinement.md (フォールバック) |

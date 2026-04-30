@@ -130,7 +130,7 @@ Chain-2: HYP-007 (SSRF) + HYP-031 (RCE) → RCE via SSRF Chain (Critical)
 
 【OSINT 傾向】
 - 過去のHackerOne レポート: 3件確認 (IDOR 2件、XSS 1件)
-- 最新CVE: CVE-2024-XXXX (使用フレームワークの既知脆弱性)
+- 最新CVE: <CVE-YYYY-NNNNN> (使用フレームワークの既知脆弱性、recon が抽出した最新値)
 - GitHubシークレット: APIキー候補 1件検出
 
 【推奨テスト順序】

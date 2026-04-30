@@ -73,4 +73,7 @@ files:
 | CORS | `cors_poc.md` | HTML exfil page |
 | Auth Bypass | `auth_bypass_poc.md` | JWT/OAuth/SAML 固有 |
 | Prompt Injection | `prompt_injection_poc.md` | canary exfil or system prompt leak |
+| Race Condition | `race_poc.md` | HTTP/2 burst, before/after state diff |
+| Cache Poisoning | `cache_poison_poc.md` | unkeyed header + third-party HIT 検証 |
+| HTTP Smuggling | `http_smuggling_poc.md` | raw socket CL.TE timing oracle |
 | その他 | `generic_poc.md` | フォールバック |
