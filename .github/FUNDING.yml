@@ -1,0 +1,11 @@
+# Naze funding configuration.
+# Leave fields blank if a particular channel isn't set up yet; GitHub will
+# silently skip them.
+github: [nano-ctf]
+# patreon:
+# open_collective:
+# ko_fi:
+# tidelift:
+# liberapay:
+# issuehunt:
+# custom: ['']

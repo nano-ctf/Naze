@@ -1,0 +1,53 @@
+name: ✨ Feature request
+description: Propose a new vulnerability type, oracle, skill, command, or improvement.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Adding a new vulnerability type? Skim
+        [CONTRIBUTING.md](../CONTRIBUTING.md) and README FAQ Q8 first — most
+        vuln types are a 4-file recipe (`oracles/`, `refinement_strategies/`,
+        `poc_templates/`, plus an evaluator in `oracle_runner.py`).
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of contribution proposed
+      options:
+        - New vulnerability type / oracle
+        - New tester agent or skill
+        - New slash command
+        - Improve an existing oracle / refinement / PoC
+        - New integration (CI, MCP server, etc.)
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: What problem does this solve? Who benefits?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What does the change look like? Reference existing files where it would slot in.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+
+  - type: input
+    id: references
+    attributes:
+      label: References
+      description: Links to CVEs, papers, blog posts, public PoCs that justify the change.
