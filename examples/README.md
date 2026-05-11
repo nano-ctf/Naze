@@ -16,17 +16,28 @@
 
 ```
 examples/
-├── README.md                           # このファイル
-├── sample_program/                     # Bug Bounty / 外部スコープのサンプル
-│   ├── assets.json                     # 架空 example.com の recon 結果
-│   ├── endpoints.json                  # 架空 endpoint + inferences[]
+├── README.md                                   # このファイル
+├── sample_program/                             # Bug Bounty / 外部スコープのサンプル
+│   ├── assets.json                             # 架空 example.com の recon 結果
+│   ├── endpoints.json                          # 架空 endpoint + inferences[]
 │   ├── hypotheses/
-│   │   └── hypotheses.json             # IDOR + SQLi の仮説 2 件
+│   │   └── hypotheses.json                     # IDOR + SSRF の仮説 (HYP-001, HYP-002)
 │   └── findings/
-│       └── FIND-001_sample_idor.json   # 架空 IDOR finding
-└── sample_engagement/                  # 契約型 (internal) のサンプル
-    └── engagement.json                  # RoE 付きエンゲージメント定義
+│       ├── FIND-001_sample_idor.json           # IDOR (cross-account leak)
+│       └── FIND-002_sample_ssrf.json           # SSRF (OOB callback + IMDS reachable)
+└── sample_engagement/                          # 契約型 (internal / AD) のサンプル
+    ├── engagement.json                         # RoE 付きエンゲージメント定義
+    ├── hypotheses/
+    │   └── hypotheses.json                     # Kerberoast の仮説 (HYP-INT-001)
+    └── findings/
+        └── FIND-003_sample_kerberoast.json     # Kerberoast (RC4 TGS + 2018 stale password)
 ```
+
+各 `FIND-*.json` は **その vuln type の oracle が "confirmed" を返すための signal が
+どう構成されているか** を読者が理解できる教材として作られています。FIND-001 は
+IDOR oracle の `signal-a` (hash diff) を、FIND-002 は SSRF oracle の `signal-a`
+(OOB callback) と `signal-b` (cloud metadata leak) を、FIND-003 は Kerberoast oracle
+の 3 つの required signal が全て true になる流れを示します。
 
 ## 使い方
 
