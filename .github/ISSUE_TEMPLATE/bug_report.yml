@@ -1,0 +1,63 @@
+name: 🐛 Bug report
+description: Something in Naze behaves incorrectly.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for filing a bug! Please confirm this concerns the **Naze codebase itself**.
+        For vulnerabilities you found *with* Naze against a third-party target,
+        follow that program's disclosure process — do not report them here.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: One or two sentences describing the bug.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      description: Minimal steps to reproduce.
+      placeholder: |
+        1. `/scope demo --engagement-type external`
+        2. `/engage example.com`
+        3. …
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. actual behaviour
+    validations:
+      required: true
+
+  - type: input
+    id: phase
+    attributes:
+      label: Phase / component
+      description: Which phase or skill is involved? (e.g. recon, hypothesis-agent, pt-oracle, pt-refine)
+
+  - type: input
+    id: vuln_type
+    attributes:
+      label: Vuln type (if applicable)
+      description: e.g. idor, sqli, kerberoast, s3_public_bucket
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs / oracle output
+      description: Paste `workspace/.../checkpoint.log`, `oracle_result.json`, or similar (redact target data).
+      render: shell
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Claude Code version, Python version.
+      placeholder: "Ubuntu 22.04, Claude Code 1.x, Python 3.11.4"

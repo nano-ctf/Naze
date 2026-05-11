@@ -1,296 +1,176 @@
 # Naze
 
-> 🌏 **日本語版**: [README_JP.md](README_JP.md)
+> **Pentest automation that thinks before it scans.**
 
-> ## ⚠️ AUTHORIZED USE ONLY
->
-> Naze is a penetration testing automation platform.
-> **Using it against systems without explicit written authorization from the owner is illegal in most jurisdictions.**
->
-> Unauthorized access is criminalized almost everywhere:
-> - 🇺🇸 Computer Fraud and Abuse Act (CFAA) — 18 U.S.C. §1030
-> - 🇯🇵 Unauthorized Computer Access Act (不正アクセス禁止法)
-> - 🇬🇧 Computer Misuse Act 1990
-> - 🇪🇺 Directive 2013/40/EU on attacks against information systems
-> - 🇸🇬 Computer Misuse Act 1993
->
-> **Acceptable use**:
-> - ✅ Bug Bounty programs (always verify the target is in scope first)
-> - ✅ Engagements backed by a signed contract and Rules of Engagement (RoE)
-> - ✅ Systems you own or control (your own lab / staging environment)
-> - ✅ Capture-The-Flag (CTF) challenges authorized by the organizer
->
-> **Strictly prohibited**:
-> - ❌ Use against any third-party system without authorization
-> - ❌ Committing real target data, findings, or exploits to this repository
-> - ❌ Submitting PRs that weaponize undisclosed vulnerabilities against specific vendors
->
-> The authors and contributors accept no liability for misuse. By using this software
-> you represent and warrant that you have all required authorizations and that your
-> use complies with every applicable law. See [LICENSE](LICENSE) for full details.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Built on Claude Code](https://img.shields.io/badge/Built%20on-Claude%20Code-8A2BE2)](https://claude.ai/code)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Stars](https://img.shields.io/github/stars/nano-ctf/bb-hunter?style=social)](https://github.com/nano-ctf/bb-hunter/stargazers)
+
+🌏 **English** · [日本語](README_JP.md)
 
 ---
 
-**A hypothesis-driven pentest automation platform** that integrates 7 domains — Web, Active Directory, Cloud, Infrastructure, Post-exploitation, Compliance, LLM — and runs inside Claude Code.
+Anthropic's **[Claude Mythos](https://red.anthropic.com/2026/mythos-preview/)** proved a model could autonomously rediscover a 17-year-old FreeBSD RCE (CVE-2026-4747) by replacing LLM judgement with **a machine-decidable crash oracle** (Address Sanitizer). Naze ports that principle to **pentesting at large**:
 
-Built on the methodology that Anthropic's **Claude Mythos** demonstrated: "**read code, form a hypothesis, run it to confirm, and output a working PoC**." Naze applies this to penetration testing at large. The system is composed of 12 commands, 14 skills, and 12 specialist agents.
+1. Form a hypothesis from recon evidence.
+2. Fire the minimum-viable probe.
+3. Let a **boolean oracle — not the LLM — decide** `confirmed / refuted / inconclusive`.
+4. If `inconclusive`, refine the payload up to 4 times.
+5. Every `confirmed` finding ships with a 4-format PoC.
+
+> False positives become **structurally impossible** instead of statistically rare. Across Web, Active Directory, Cloud, Infra, and LLM targets.
+
+### 30-second demo
+
+```console
+$ git clone https://github.com/nano-ctf/bb-hunter.git naze && cd naze
+$ export NAZE_ROOT=$(pwd)
+$ /install-tools                # 25+ tools (httpx, nuclei, certipy, …)
+$ /scope demo                   # interactive scope + RoE setup
+$ /engage example.com           # full pipeline (recon → hypothesis → test → PoC)
+   …
+   HYP-001  IDOR /api/v1/users/{id}                  [oracle] confirmed   (FIND-001)
+   HYP-007  Reflected XSS /search?q=                 [oracle] refuted
+   HYP-011  Open redirect /goto?url=                 [oracle] inconclusive → refining…
+   HYP-011                                                [tier 2/4] confirmed   (FIND-002)
+$ cat workspace/programs/example.com/findings/FIND-001/poc.sh
+```
+
+A reproducible terminal recording lives at [`docs/assets/hero.tape`](docs/assets/hero.tape) — render it locally with [`vhs`](https://github.com/charmbracelet/vhs).
+
+### Why Naze
+
+| | nuclei | bbot | Burp Scanner | **Naze** |
+|---|---|---|---|---|
+| Approach | template firehose | recon → fuzz | spider + scan | **hypothesis → oracle** |
+| Verdict source | template match | tool output heuristics | scanner heuristics | **boolean crash oracle** |
+| False-positive control | manual triage | manual triage | manual triage | **structurally impossible** |
+| PoC generation | none | none | manual | **sh + py + Burp + md, auto** |
+| Domains | Web | Web + OSINT | Web | **Web + AD + Cloud + Infra + LLM** |
+| Runs inside | shell | shell | GUI | **Claude Code** (slash commands, agents, hooks) |
+
+<details>
+<summary>⚠️ <strong>Authorized use only — click to expand legal &amp; acceptable-use notice</strong></summary>
+
+Naze is a penetration testing automation platform. **Using it against systems without explicit written authorization from the owner is illegal in most jurisdictions.**
+
+Unauthorized access is criminalized almost everywhere:
+- 🇺🇸 Computer Fraud and Abuse Act (CFAA) — 18 U.S.C. §1030
+- 🇯🇵 Unauthorized Computer Access Act (不正アクセス禁止法)
+- 🇬🇧 Computer Misuse Act 1990
+- 🇪🇺 Directive 2013/40/EU on attacks against information systems
+- 🇸🇬 Computer Misuse Act 1993
+
+**Acceptable use**:
+- ✅ Bug Bounty programs (always verify the target is in scope first)
+- ✅ Engagements backed by a signed contract and Rules of Engagement (RoE)
+- ✅ Systems you own or control (your own lab / staging environment)
+- ✅ Capture-The-Flag (CTF) challenges authorized by the organizer
+
+**Strictly prohibited**:
+- ❌ Use against any third-party system without authorization
+- ❌ Committing real target data, findings, or exploits to this repository
+- ❌ Submitting PRs that weaponize undisclosed vulnerabilities against specific vendors
+
+The authors and contributors accept no liability for misuse. By using this software you represent and warrant that you have all required authorizations and that your use complies with every applicable law. See [LICENSE](LICENSE) for full details.
+
+</details>
 
 ---
 
 ## Table of Contents
 
-- [What It Does](#what-it-does)
-- [Representative Use Cases](#representative-use-cases)
-- [Quick Start](#quick-start)
 - [Architecture](#architecture)
-- [The Three Accuracy Mechanisms](#the-three-accuracy-mechanisms)
+- [Showcase: one real-style finding](#showcase-one-real-style-finding)
+- [Three Accuracy Mechanisms](#three-accuracy-mechanisms)
+- [Use Cases](#use-cases)
+- [Quick Start](#quick-start)
 - [Command Reference](#command-reference)
 - [Tool Inventory](#tool-inventory)
 - [Directory Layout](#directory-layout)
 - [Metrics & Calibration](#metrics--calibration)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [Featured / Inspired by](#featured--inspired-by)
 - [FAQ](#faq)
-- [License & Disclaimer](#license--disclaimer)
-
----
-
-## What It Does
-
-### In one sentence
-
-**Hand it a single target (domain / CIDR / cloud account) and get end-to-end automation** — recon → attack-surface mapping → hypothesis generation → verification → PoC-ready report. Works for Bug Bounty, internal pentests, cloud reviews, AD audits, and compliance assessments.
-
-### Supported domains
-
-| Domain | Capabilities | Primary agents / skills |
-|--------|--------------|-------------------------|
-| **Web pentest** | XSS, SQLi, IDOR, SSRF, SSTI, Race conditions, Auth bypass, LFI, RCE, CORS, Open Redirect | `injection-tester`, `idor-tester`, `auth-tester`, `advanced-tester` / `pt-scanner`, `pt-authtest` |
-| **Active Directory** | Kerberos (Kerberoasting, AS-REP Roasting), ADCS attack paths, forced authentication (PetitPotam), password-policy audit, ACL abuse | `infra-tester-agent` / `pt-infra` + `scripts/ad/*`, `scripts/recon/ad/*` |
-| **Infrastructure / Network** | SMB signing, LDAP signing, SSL/TLS audit, default credentials, DNS zone transfer, mail (SPF/DKIM/DMARC), patch-level checks | `infra-tester-agent` / `pt-infra` + `scripts/infra/*` |
-| **Cloud (AWS / Azure / GCP)** | Bucket enumeration (S3 / Azure Blob / GCS), IAM review, public-asset detection, metadata-API probing | `infra-tester-agent` + `scripts/recon/cloud/*` (aws_enum, azure_enum, gcp_enum) |
-| **Post-exploitation** | Privilege-escalation path discovery (LinPEAS / WinPEAS), internal enumeration, data classification, pivot mapping, token extraction | `post-exploit-agent` / `pt-post-exploit` + `scripts/post-exploit/*` |
-| **Compliance** | Mapping findings to OWASP Top 10 2021, PCI-DSS v4.0, NIST 800-53, SOC 2 + gap analysis | `compliance-agent` / `pt-compliance` + `scripts/compliance/*` |
-| **LLM / AI** | Prompt injection, tool abuse, system-prompt leak, indirect injection | `llm-tester` / `pt-scanner` + `references/ai_llm_patterns/` |
-
-### Why it differs from conventional automation
-
-- **No blind execution**: instead of firing every nuclei template, Naze is **hypothesis-driven** — form a theory first, then verify.
-- **No LLM subjectivity in verdicts**: every vulnerability judgement is made by **machine-decidable boolean criteria** (regex, timing delta, OOB callback, HTTP status). This is the "Address Sanitizer as crash oracle" principle that Mythos championed, ported to the web domain.
-- **Accuracy improves over time**: every verdict is written to metrics and feeds back into confidence calibration for future runs.
-- **PoCs are written for you**: every confirmed finding yields an immediately reproducible exploit script (you can paste it straight into a report).
-- **Engagement-driven**: `engagement.json` encodes the Rules of Engagement (RoE) — every agent respects scope and prohibited actions.
-
----
-
-## Representative Use Cases
-
-### Use Case 1: Web Bug Bounty
-
-```bash
-/scope my-h1-program                  # engagement_type=external, scope=example.com
-/engage example.com
-```
-Runs Recon → Discovery → Hypothesis → Test (Oracle-Refine-PoC) → Report and yields findings + working PoCs.
-
-### Use Case 2: Internal AD Pentest
-
-```bash
-/scope internal-2026q2                 # engagement_type=internal, CIDR specified
-/engage 192.168.10.0/24 --engagement-type internal
-```
-Runs nmap + SMB/LDAP/Kerberos enumeration → BloodHound graph ingestion → Kerberoasting, ADCS attack paths, forced authentication, password-policy audit → consolidated findings.json.
-
-### Use Case 3: Cloud Configuration Review (AWS)
-
-```bash
-/scope aws-review-2026
-/engage my-aws-account --engagement-type cloud
-```
-`scripts/recon/cloud/aws_enum.sh` enumerates IAM policies, S3 exposure, security groups, Lambda surface — the framework then generates and verifies hypotheses against vulnerable configurations.
-
-### Use Case 4: Post-exploit (Impact Demonstration for a Confirmed Finding)
-
-```bash
-/post-exploit internal-2026q2 FIND-001
-```
-Against a confirmed RCE finding, **without destruction** enumerates the reachable internal network, inventories accessible DB servers, and estimates accessible PII volume. `scripts/post-exploit/pivot_mapper.sh` documents lateral paths (without executing them).
-
-### Use Case 5: Compliance Audit (PCI-DSS)
-
-```bash
-/compliance internal-2026q2 --framework pci-dss
-```
-Maps existing findings to each PCI-DSS v4.0 Requirement and produces a gap-analysis report (covering Req 2 / 6 / 8 / 10 / 11). Use `--framework all` to cover OWASP + PCI + NIST + SOC 2 in one pass.
-
-### Use Case 6: LLM Application Security Testing
-
-```bash
-/engage chatbot.example.com --engagement-type external
-# discovery-agent identifies /chat, /complete, etc. as AI endpoints
-# → llm-tester runs → verdict via prompt_injection_oracle
-```
-Tests system-prompt leak, indirect injection, and tool abuse. Because LLMs are probabilistic, a confirmed verdict requires ≥ 2 / 3 reproductions.
-
----
-
-## Quick Start
-
-### 0. Clone and set the project-root environment variable
-
-```bash
-git clone https://github.com/<user>/naze.git
-cd naze
-export NAZE_ROOT=$(pwd)
-
-# Open this directory in Claude Code.
-# To set this automatically in every shell, add the export to ~/.bashrc or ~/.zshrc.
-```
-
-**Critical**: `NAZE_ROOT` is the project-root environment variable referenced by every command, skill, and agent. Scripts will not work if it is unset.
-
-### 1. Install tools
-
-```bash
-/install-tools
-```
-Installs 25+ tools in one go (Web / AD / Infra / Cloud / Post-exploit). See [Tool Inventory](#tool-inventory).
-
-### 2. Configure scope and engagement
-
-```bash
-/scope <engagement_id>
-```
-Interactively records assets, `engagement_type` (external / internal / cloud / full_scope), RoE's `prohibited_actions`, rate limits, and test-account credentials. `hooks/scope-guard.sh` automatically blocks out-of-scope traffic.
-
-### 3. Run the full pipeline
-
-```bash
-/engage <target>
-```
-- Web: `/engage example.com`
-- AD: `/engage 192.168.10.0/24 --engagement-type internal`
-- Cloud: `/engage my-aws-account --engagement-type cloud`
-
-Results are written to `workspace/programs/<target>/` or `workspace/engagements/<engagement_id>/`.
-
-### 4. Individual phases (debugging / resumption)
-
-```bash
-/recon <target>              # recon only
-/hypothesis <target>         # hypothesis generation only (expects recon artefacts)
-/test HYP-001                # test a single hypothesis (Oracle-Refine-PoC loop)
-/report <target>             # generate report
-/post-exploit <id> FIND-xxx  # post-exploit a confirmed finding
-/compliance <id>             # compliance mapping
-```
 
 ---
 
 ## Architecture
 
-### End-to-end flow (`/engage`)
+```mermaid
+flowchart TD
+    A["/engage &lt;target&gt;"] --> B[Phase 1: Parallel Recon<br/>recon-agent · discovery-agent · OSINT]
+    B --> B1["pt-verify (cheap-check)<br/>framework / archetype / endpoint role"]
+    B1 --> C[Phase 2: Hypothesis<br/>hypothesis-agent · 6 stages]
+    C --> C1["Stage 2.5 / 4.5 preflight<br/>precondition verifier"]
+    C1 --> D[Phase 3: User approval gate]
+    D --> E[Phase 4: Mythos-style Test]
+    E --> F[Tester dispatch<br/>idor / injection / auth / advanced / llm / infra]
+    F --> G{pt-oracle<br/>boolean verdict}
+    G -- confirmed --> H[pt-poc<br/>sh + py + Burp + README]
+    G -- refuted --> I[Defense analysis]
+    G -- inconclusive --> J{pt-refine}
+    J -- "tier 1→4" --> F
+    J -- "all tiers exhausted" --> K[refuted_with_all_tiers]
+    H --> L[Phase 5: Report<br/>H1 · Bugcrowd · internal]
+    L --> M[Phase 6: Compliance mapping<br/>OWASP · PCI-DSS · NIST · SOC2]
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│ Phase 1: Parallel Reconnaissance (3-4 agents run concurrently,     │
-│          dispatched by engagement_type)                             │
-│                                                                      │
-│   ┌─ recon-agent ────────────────────┐                              │
-│   │   Web:    subdomain→alive→tech   │                              │
-│   │   Infra:  port→service→SSL/TLS    │← inference (framework /    │
-│   │   AD:     ad_enum→kerberos_check  │  archetype) + cheap verify │
-│   │   Cloud:  aws/azure/gcp_enum      │  (pt-verify)                │
-│   │   LDAP / SMB / SNMP enumeration   │                              │
-│   └───────────────────────────────────┘                              │
-│                                                                      │
-│   ┌─ discovery-agent (Web stacks) ─┐                                │
-│   │   katana → ffuf → JS analysis   │← endpoint_role + precondition│
-│   │   → API spec → GraphQL          │  inference (pt-verify)        │
-│   └─────────────────────────────────┘                                │
-│                                                                      │
-│   ┌─ OSINT (general-purpose) ─────┐                                  │
-│   │   H1 reports + CVE + Git leak  │                                 │
-│   └────────────────────────────────┘                                 │
-└─────────────────────────┬───────────────────────────────────────────┘
-                          ↓
-┌─────────────────────────────────────────────────────────────────────┐
-│ Phase 2: Hypothesis Construction (hypothesis-agent)                  │
-│                                                                      │
-│   Stage 1:   Global summary (app archetype / env detection)         │
-│   Stage 2:   Hypothesis generation (a–l categories, cross-domain)   │
-│   Stage 2.5: Preflight precondition verifier (pt-verify) ★          │
-│   Stage 3:   Priority calculation (× precondition_confidence)        │
-│   Stage 4:   Cross-host chain construction                          │
-│   Stage 4.5: Chain precondition sanity (pt-verify) ★                │
-│   Stage 5:   Test plan generation                                    │
-│   Stage 6:   Feedback loop                                           │
-└─────────────────────────┬───────────────────────────────────────────┘
-                          ↓
-┌─────────────────────────────────────────────────────────────────────┐
-│ Phase 3: User Approval Gate                                          │
-│   Show top-10 hypotheses + attack chains, wait for approval         │
-└─────────────────────────┬───────────────────────────────────────────┘
-                          ↓
-┌─────────────────────────────────────────────────────────────────────┐
-│ Phase 4: Mythos-style Test Execution ★★★                            │
-│                                                                      │
-│   For each hypothesis, dispatch a tester by type:                    │
-│     ・Web: idor-tester / injection-tester / auth-tester /            │
-│            advanced-tester / llm-tester                              │
-│     ・Infra / AD / Cloud: infra-tester-agent                         │
-│                                                                      │
-│     1) Preflight gate (cheap HTTP to verify preconditions)           │
-│     2) Tester agent runs → writes test_result.json (probes)          │
-│     3) pt-oracle: machine-decidable boolean verdict                  │
-│        ├─ confirmed   → pt-poc                                       │
-│        ├─ refuted     → log defense analysis                         │
-│        └─ inconclusive → pt-refine loop                              │
-│            iter 1 (canonical) → iter 2 (encoding)                    │
-│            → iter 3 (bypass) → iter 4 (context switch)              │
-│     4) pt-poc generates poc.sh / poc.py / burp.xml / README.md       │
-└─────────────────────────┬───────────────────────────────────────────┘
-                          ↓
-┌─────────────────────────────────────────────────────────────────────┐
-│ Phase 4b: Post-exploitation (optional, via /post-exploit)            │
-│                                                                      │
-│   For each confirmed finding:                                        │
-│     ・RCE / SSRF → internal_enum.sh (enumerate internal services)    │
-│     ・IDOR / AuthBypass → data_classification.sh (estimate PII)      │
-│     ・AD compromise → pivot_mapper.sh (map lateral paths, no exec)   │
-│     ・Linux / Windows → linpeas / winpeas (privesc paths)            │
-│   ※ No destruction, no data exfil — documentation only               │
-└─────────────────────────┬───────────────────────────────────────────┘
-                          ↓
-┌─────────────────────────────────────────────────────────────────────┐
-│ Phase 5: Report Generation (reporter-agent)                          │
-│   findings.json + poc/ → draft report (H1 / Bugcrowd / internal)     │
-└─────────────────────────┬───────────────────────────────────────────┘
-                          ↓
-┌─────────────────────────────────────────────────────────────────────┐
-│ Phase 6: Compliance Mapping (optional, via /compliance)              │
-│   findings → OWASP / PCI-DSS / NIST / SOC2 mapping                   │
-│   → gap-analysis report (Pass / Partial / Fail / Not Tested)         │
-└─────────────────────────────────────────────────────────────────────┘
+    classDef oracle fill:#7c3aed,color:#fff,stroke:#5b21b6;
+    classDef confirmed fill:#16a34a,color:#fff,stroke:#15803d;
+    classDef refuted fill:#dc2626,color:#fff,stroke:#991b1b;
+    class G,H oracle
+    class H confirmed
+    class I,K refuted
 ```
 
-★ = Naze's accuracy-improvement mechanisms (detailed below).
+★ = Naze's accuracy-improvement mechanisms (`pt-verify`, `pt-oracle`, `pt-refine`, `pt-poc`). See [Three Accuracy Mechanisms](#three-accuracy-mechanisms).
 
 ### Components
 
 | Category | Count | Role |
 |----------|-------|------|
 | **Commands** (`/xxx`) | 12 | User-facing entry points |
-| **Skills** (`pt-xxx`) | 14 | Reusable modules for specific tasks (recon, scanner, infra, compliance, oracle, refine, poc, …) |
+| **Skills** (`pt-xxx`) | 14 | Reusable modules per task (recon, scanner, infra, compliance, oracle, refine, poc, …) |
 | **Agents** | 12 | Specialist agents (recon, discovery, hypothesis, 5 testers, post-exploit, compliance, reporter, infra-tester) |
-| **References** | ~70 | Attack patterns, app archetypes, chain templates, oracle definitions, refinement strategies, PoC templates, compliance mappings |
+| **References** | ~70 | Attack patterns, archetypes, chain templates, oracle definitions, refinement strategies, PoC templates, compliance mappings |
 | **Scripts** | ~60 | Implementation (recon / discovery / hypothesis / scanner / auth / ad / infra / cloud / post-exploit / compliance / oracles / refinement / poc / verify) |
 
 ---
 
-## The Three Accuracy Mechanisms
+## Showcase: one real-style finding
+
+The repo ships a **sanitised sample finding** at [`examples/sample_program/findings/FIND-001_sample_idor.json`](examples/sample_program/findings/FIND-001_sample_idor.json). It demonstrates the full pipeline — the oracle's machine-decidable verdict, the PoC bundle, and the metric record:
+
+```json
+{
+  "id": "FIND-001",
+  "title": "IDOR in /api/v1/users/{id} — Arbitrary User Profile Access",
+  "severity": "high",
+  "hypothesis_id": "HYP-001",
+  "oracle_result": {
+    "verdict": "confirmed",
+    "vuln_type": "idor",
+    "matched_signals": [
+      { "id": "signal-a", "evidence": "hash(attacker_cross_access.body) == hash(victim_baseline.body)" },
+      { "id": "signal-c", "evidence": "cross_status: 200 | unauth_control: 401" }
+    ],
+    "false_positive_guards_passed": true
+  }
+}
+```
+
+The full record (`examples/sample_program/findings/FIND-001_sample_idor.json`) includes the 4-step reproduction, signal evidence, and `poc.sh / poc.py / burp.xml / README.md` paths. The whole `examples/sample_program/` tree is realistic fixture data — drop it in `workspace/` to exercise the pipeline end-to-end against synthetic targets.
+
+---
+
+## Three Accuracy Mechanisms
 
 Traditional automation is "fire every template → drown in false positives → triage by hand." Naze takes a three-layer approach. **These mechanisms apply uniformly across Web / AD / Infra / Cloud / LLM testers.**
 
-### Mechanism 1 — Per-stage Hypothesize-Verify Loop (pt-verify)
+### Mechanism 1 — Per-stage Hypothesize-Verify Loop (`pt-verify`)
 
 Every stage (recon / discovery / hypothesis / test) runs an `observe → infer → cheap-verify → verdict` sub-loop. By strictly separating observation from inference, bad inferences can't leak into downstream stages.
 
@@ -305,9 +185,9 @@ cheap-verify (grep existing artefacts + at most a lightweight HEAD)
 verdict = confirmed / refuted / unknown
 ```
 
-**Why it matters**: if you don't detect bad inferences early, downstream tests waste cycles on false positives. Cheap verify uses only regex over already-captured data plus at most 1–2 HEAD requests, so it costs close to zero but measurably improves accuracy.
+If you don't detect bad inferences early, downstream tests waste cycles on false positives. Cheap verify uses only regex over already-captured data plus at most 1–2 HEAD requests, so it costs close to zero but measurably improves accuracy.
 
-### Mechanism 2 — Mythos-style Crash Oracle (pt-oracle)
+### Mechanism 2 — Mythos-style Crash Oracle (`pt-oracle`)
 
 **LLM subjectivity is eliminated**; every vulnerability verdict is decided by **machine-decidable boolean criteria**. This is the single biggest reason Mythos achieved Cybench 100% and autonomously rediscovered CVE-2026-4747 (a 17-year-old FreeBSD RCE) — "use Address Sanitizer as a perfect crash oracle." Naze imports this principle into Web / Infra / AD / Cloud testing.
 
@@ -329,24 +209,26 @@ inconclusive_signals: # neither refuted nor confirmed → refine
     criterion: status in [500] and body unclear
 ```
 
-#### Shipped oracles
+#### Shipped oracles — Web
 
 | Vuln Type | Oracle File | Core Machine Judgement |
 |-----------|-------------|------------------------|
 | IDOR | `oracles/idor_oracle.md` | Cross-access hash matches victim-only data |
-| SQLi | `oracles/sqli_oracle.md` | 4–7s timing delta AND DB error signature |
+| SQLi | `oracles/sqli_oracle.md` | 4–7 s timing delta AND DB error signature |
 | XSS | `oracles/xss_oracle.md` | Canary reflected in executable DOM context |
-| SSRF | `oracles/ssrf_oracle.md` | OOB callback received within 60s |
+| SSRF | `oracles/ssrf_oracle.md` | OOB callback received within 60 s |
 | SSTI | `oracles/ssti_oracle.md` | `{{7*7}}` → 49, OR OOB, OR timing |
 | Race | `oracles/race_oracle.md` | N+1 successes when sending N parallel requests |
 | RCE | `oracles/rce_oracle.md` | OOB + command output in response |
 | Auth Bypass | `oracles/auth_bypass_oracle.md` | Protected-resource status transition (401 → 200) |
 | Open Redirect | `oracles/open_redirect_oracle.md` | Location header host differs from target |
-| LFI | `oracles/lfi_oracle.md` | Known-file signatures (passwd, win.ini) |
-| CORS | `oracles/cors_oracle.md` | Reflected ACAO + credentials=true |
+| LFI | `oracles/lfi_oracle.md` | Known-file signatures (`passwd`, `win.ini`) |
+| CORS | `oracles/cors_oracle.md` | Reflected ACAO + `credentials=true` |
+| Cache Poisoning | `oracles/cache_poison_oracle.md` | Unkeyed header / param taints third-party response |
+| HTTP Smuggling | `oracles/http_smuggling_oracle.md` | CL.TE / TE.CL / H2.* desync confirmed via socket diff |
 | Prompt Injection | `oracles/prompt_injection_oracle.md` | System-prompt leak / canary exfil |
 
-#### Infra / AD / Cloud oracles (shipped)
+#### Shipped oracles — Infra / AD / Cloud
 
 | Vuln Type | Oracle File | Core Machine Judgement |
 |-----------|-------------|------------------------|
@@ -358,17 +240,17 @@ inconclusive_signals: # neither refuted nor confirmed → refine
 
 Each ships with a matching `references/refinement_strategies/<type>_refinement.md` and `references/poc_templates/<type>_poc.md`. The `infra-tester-agent` aggregates outputs from `scripts/infra/`, `scripts/ad/`, and `scripts/recon/cloud/` into a single `test_result.json` and dispatches it through `pt-oracle` like any Web hypothesis.
 
-### Mechanism 3 — Iterative Refine Loop (pt-refine)
+### Mechanism 3 — Iterative Refine Loop (`pt-refine`)
 
 When the oracle returns `inconclusive`, Naze **evolves the payload up to 4 times within a single hypothesis**. This is why Mythos reached an 83% first-attempt PoC success rate.
 
 ```
 iter 1 (Tier 1: Canonical)
-    <svg/onload=alert(bb7a)>
+    <svg/onload=alert(nz7a)>
     → oracle: inconclusive (HTML-entity escape)
         ↓
 iter 2 (Tier 2: Encoding)
-    %3Csvg%2Fonload%3Dalert(bb7a)%3E
+    %3Csvg%2Fonload%3Dalert(nz7a)%3E
     → oracle: inconclusive (WAF block)
         ↓
 iter 3 (Tier 3: Filter bypass / polyglot)
@@ -380,7 +262,7 @@ pt-poc auto-generates a PoC → finding recorded
 
 Each tier's rules live in `references/refinement_strategies/<vuln_type>_refinement.md`. The previous iteration's refutation signal is used to **pick the next tier** — for example, a `waf_blocks_payload` verdict skips Tier 2 and jumps to Tier 3.
 
-### Bonus Mechanism — PoC Auto-generation (pt-poc)
+### Bonus — PoC Auto-generation (`pt-poc`)
 
 Every confirmed hypothesis produces **four files** in `findings/<FIND-ID>/poc/`:
 
@@ -395,21 +277,121 @@ Victim-specific data is kept as **placeholders (`{VICTIM_USER_ID}`, etc.)** so t
 
 ---
 
+## Use Cases
+
+### 1. Web Bug Bounty
+
+```bash
+/scope my-h1-program          # engagement_type=external, scope=example.com
+/engage example.com
+```
+Recon → Discovery → Hypothesis → Test (Oracle-Refine-PoC) → Report.
+
+### 2. Internal AD Pentest
+
+```bash
+/scope internal-2026q2        # engagement_type=internal, CIDR specified
+/engage 192.168.10.0/24 --engagement-type internal
+```
+nmap + SMB/LDAP/Kerberos enumeration → BloodHound graph ingestion → Kerberoasting, ADCS attack paths, forced authentication, password-policy audit → consolidated `findings.json`.
+
+### 3. Cloud Configuration Review (AWS)
+
+```bash
+/scope aws-review-2026
+/engage my-aws-account --engagement-type cloud
+```
+`scripts/recon/cloud/aws_enum.sh` enumerates IAM policies, S3 exposure, security groups, Lambda surface — then generates and verifies hypotheses against vulnerable configurations.
+
+### 4. Post-exploit (impact demonstration)
+
+```bash
+/post-exploit internal-2026q2 FIND-001
+```
+Against a confirmed RCE finding, **without destruction**, enumerates the reachable internal network, inventories accessible DB servers, and estimates accessible PII volume. `scripts/post-exploit/pivot_mapper.sh` documents lateral paths (without executing them).
+
+### 5. Compliance Audit (PCI-DSS)
+
+```bash
+/compliance internal-2026q2 --framework pci-dss
+```
+Maps existing findings to each PCI-DSS v4.0 Requirement and produces a gap-analysis report. Use `--framework all` to cover OWASP + PCI + NIST + SOC 2 in one pass.
+
+### 6. LLM Application Security Testing
+
+```bash
+/engage chatbot.example.com --engagement-type external
+# discovery-agent identifies /chat, /complete as AI endpoints
+# → llm-tester runs → verdict via prompt_injection_oracle
+```
+System-prompt leak, indirect injection, tool abuse. Because LLMs are probabilistic, a confirmed verdict requires ≥ 2 / 3 reproductions.
+
+---
+
+## Quick Start
+
+### 0. Clone and set the project-root environment variable
+
+```bash
+git clone https://github.com/nano-ctf/bb-hunter.git naze
+cd naze
+export NAZE_ROOT=$(pwd)
+# Open this directory in Claude Code.
+# Persist the export in ~/.bashrc or ~/.zshrc.
+```
+
+**Critical**: `NAZE_ROOT` is referenced by every command, skill, and agent. Scripts will not work if it is unset.
+
+### 1. Install tools
+
+```bash
+/install-tools
+```
+Installs 25+ tools in one go (Web / AD / Infra / Cloud / Post-exploit). See [Tool Inventory](#tool-inventory).
+
+### 2. Configure scope and engagement
+
+```bash
+/scope <engagement_id>
+```
+Interactively records assets, `engagement_type`, `rules_of_engagement.prohibited_actions`, rate limits, and test-account credentials. `hooks/scope-guard.sh` blocks out-of-scope traffic automatically.
+
+### 3. Run the full pipeline
+
+```bash
+/engage <target>
+```
+
+Results are written to `workspace/programs/<target>/` or `workspace/engagements/<engagement_id>/`.
+
+### 4. Individual phases (debugging / resumption)
+
+```bash
+/recon <target>              # recon only
+/hypothesis <target>         # hypothesis generation only (expects recon artefacts)
+/test HYP-001                # test a single hypothesis (Oracle-Refine-PoC loop)
+/report <target>             # generate report
+/post-exploit <id> FIND-xxx  # post-exploit a confirmed finding
+/compliance <id>             # compliance mapping
+```
+
+---
+
 ## Command Reference
 
 | Command | Description | Typical use case |
 |---------|-------------|------------------|
 | `/install-tools` | Install 25+ pentest tools in one command | First-time setup |
-| `/scope <engagement_id>` | Register engagement info (type=external/internal/cloud/full_scope, RoE, rate limits) | Before any engagement |
-| `/engage <target>` | Run the full pipeline (Recon → Discovery → Hypothesis → Test → Report) | Web BB, AD pentest, cloud review |
-| `/recon <target>` | Recon phase only | Differential recon |
-| `/hypothesis <target>` | Hypothesis generation only (expects recon artefacts) | Re-run hypothesis with new data |
-| `/test <HYP-ID \| top5 \| chain:CHAIN-001>` | Test a hypothesis (Mythos-style Oracle-Refine-PoC) | Single / batch / chain testing |
-| `/post-exploit <eng_id> <FIND-ID>` | Demonstrate impact of a confirmed finding | Internal enumeration post-RCE, PII sizing post-IDOR, lateral path mapping |
-| `/compliance <eng_id> [--framework all\|owasp\|pci-dss\|nist\|soc2]` | Map findings to a framework + gap analysis | Audit reports, PCI assessments |
-| `/report <target>` | Draft report (H1 / Bugcrowd / internal formats) | Bug Bounty submission, client deliverables |
+| `/scope <engagement_id>` | Register engagement info (type, RoE, rate limits) | Before any engagement |
+| `/engage <target>` | Full pipeline (Recon → Discovery → Hypothesis → Test → Report) | Web BB, AD pentest, cloud review |
+| `/recon <target>` | Recon only | Differential recon |
+| `/hypothesis <target>` | Hypothesis generation only (expects recon artefacts) | Re-run with new data |
+| `/test <HYP-ID \| top5 \| chain:CHAIN-001>` | Test a hypothesis (Oracle-Refine-PoC) | Single / batch / chain |
+| `/post-exploit <eng_id> <FIND-ID>` | Demonstrate impact of a confirmed finding | Internal enum post-RCE, PII sizing post-IDOR |
+| `/compliance <eng_id> [--framework …]` | Map findings to a framework + gap analysis | PCI assessments, audits |
+| `/report <target>` | Draft report (H1 / Bugcrowd / internal formats) | Submissions, deliverables |
 | `/status [target]` | Progress / checkpoint state | Long-running verification |
-| `/diff <target>` | Diff vs. previous run (new subdomains, etc.) | Continuous monitoring |
+| `/diff <target>` | Diff vs. previous run | Continuous monitoring |
 | `/retest <target>` | Retest previously found vulnerabilities | Fix verification |
 
 ### Main flags
@@ -418,44 +400,11 @@ Everything is **on by default**. These flags opt out:
 
 | Flag | Effect |
 |------|--------|
-| `--engagement-type <external\|internal\|cloud\|full_scope>` | Force engagement type on `/engage` |
-| `--no-verify` | Skip every verify sub-loop (legacy behaviour, A/B comparison) |
-| `--no-refine` | Stop the refine loop after Tier 1 |
-| `--no-poc` | Skip PoC auto-generation (manual verification only) |
-| `--framework <name>` | Restrict `/compliance` to a single framework (default is all) |
-
-### Usage examples
-
-```bash
-# Basic (Web)
-/engage example.com
-
-# Internal AD audit
-/scope internal-2026q2
-/engage 192.168.10.0/24 --engagement-type internal
-
-# Cloud configuration review (AWS)
-/scope aws-review
-/engage my-aws-account --engagement-type cloud
-
-# A/B comparison without verification
-/engage example.com --no-verify
-
-# Test a single hypothesis (no PoC)
-/test HYP-042 --no-poc
-
-# Batch-test top 5 hypotheses
-/test top5
-
-# Execute an attack chain
-/test chain:CHAIN-001
-
-# Demonstrate impact of a confirmed finding
-/post-exploit internal-2026q2 FIND-001
-
-# Compliance assessment (PCI-DSS only)
-/compliance internal-2026q2 --framework pci-dss
-```
+| `--engagement-type <external\|internal\|cloud\|full_scope>` | Force engagement type |
+| `--no-verify` | Skip every verify sub-loop (legacy / A-B) |
+| `--no-refine` | Stop after Tier 1 |
+| `--no-poc` | Skip PoC auto-generation |
+| `--framework <name>` | Restrict `/compliance` to a single framework |
 
 ---
 
@@ -479,167 +428,52 @@ Installed by `/install-tools`:
 
 ```
 naze/
-├── CLAUDE.md                         # Global Claude Code operating rules
-├── README.md                         # This file
-├── README_JP.md                      # Japanese version
-├── naze-automation-design-v3.md        # Design doc v3 (3-stage chunking)
-├── naze-automation-design-v4-delta.md  # v4 delta (+11 attack types + AI/LLM)
-├── naze-implementation-blueprint.md    # Architecture blueprint
-├── naze-agent-teams-guide.md           # Agent-teams guide
-├── teams.json                        # Agent team configuration
-│
-├── commands/                         # /xxx command definitions (12)
-│   ├── engage.md, recon.md, hypothesis.md, test.md, report.md
-│   ├── post-exploit.md, compliance.md, retest.md
-│   └── status.md, diff.md, scope.md, install-tools.md
-│
-├── skills/                           # pt-xxx skills (14)
-│   ├── pt-recon.md                   # Recon (Web + AD + Infra + Cloud)
-│   ├── pt-discovery.md               # Web content discovery
-│   ├── pt-hypothesis.md              # Hypothesis construction
-│   ├── pt-scanner.md                 # Web scan-class testing
-│   ├── pt-authtest.md                # Authentication testing
-│   ├── pt-infra.md                   # AD / Infra / Cloud
-│   ├── pt-post-exploit.md            # Post-exploitation
-│   ├── pt-compliance.md              # Compliance mapping
-│   ├── pt-verify.md                  # ★ Per-stage hypothesize-verify
-│   ├── pt-oracle.md                  # ★ Crash Oracle verdict
-│   ├── pt-refine.md                  # ★ Iterative Refine Loop
-│   ├── pt-poc.md                     # ★ PoC auto-generation
-│   ├── pt-tracker.md                 # Metrics aggregation
-│   └── pt-reporter.md                # Report generation
-│
-├── agents/                           # Specialist agents (12)
-│   ├── recon-agent.md                # Recon orchestration
-│   ├── discovery-agent.md            # Web content discovery
-│   ├── hypothesis-agent.md           # 6 stages + 2.5 / 4.5 verify
-│   ├── idor-tester.md                # ← pt-oracle/refine/poc integrated
-│   ├── injection-tester.md           # ← same (XSS/SQLi/SSTI/…)
-│   ├── auth-tester.md                # ← same (OAuth/JWT/SAML)
-│   ├── advanced-tester.md            # ← same (race / cache poison / smuggling)
-│   ├── llm-tester.md                 # ← same (prompt injection)
-│   ├── infra-tester-agent.md         # AD / Infra / Cloud
-│   ├── post-exploit-agent.md         # Impact demonstration
-│   ├── compliance-agent.md           # OWASP / PCI / NIST / SOC2 mapping
-│   └── reporter-agent.md             # Report generation
-│
-├── references/                       # Reference knowledge base
-│   ├── attack_patterns/              # Attack patterns per vuln type
-│   ├── app_archetypes/               # App archetypes (saas, ecommerce, fintech, …)
-│   ├── chain_templates/              # Attack chains
-│   ├── ai_llm_patterns/              # LLM attack patterns
-│   ├── oracles/                      # ★ Crash Oracle definitions (Web, 12 types)
-│   ├── refinement_strategies/        # ★ Payload evolution tiers
-│   ├── poc_templates/                # ★ PoC generation templates
-│   ├── verify/                       # ★ cheap_check dictionary
-│   ├── infra_patterns/               # Infra test patterns
-│   ├── compliance_mappings/          # OWASP / PCI-DSS / NIST / SOC2
-│   └── report_templates/             # Report templates
-│
-├── scripts/                          # Implementation scripts (by domain)
-│   ├── recon/                        # Recon (subdomain/dns/port/tech/cloud/ad/…)
-│   │   ├── ad/                       # AD enumeration (ad_enum, ad_acl_check, kerberos_check)
-│   │   └── cloud/                    # Cloud enumeration (aws_enum, azure_enum, gcp_enum)
-│   ├── discovery/                    # Web content discovery
-│   ├── hypothesis/                   # Hypothesis processing (priority_calculator, chain_analyzer)
-│   ├── scanner/                      # Web scanners (WAF detection, OOB monitoring)
-│   ├── auth/                         # 12 authentication testers (OAuth, JWT, SAML, WebSocket, gRPC, …)
-│   ├── ad/                           # AD attacks (adcs_check, coerce_check, password_spray, policy_audit)
-│   ├── infra/                        # Infra audits (smb_signing, ssl_audit, default_creds, patch_check, mail_security, dns_zone_transfer)
-│   ├── post-exploit/                 # Privesc / lateral (linux/windows_privesc, internal_enum, data_classification, pivot_mapper, token_extraction)
-│   ├── compliance/                   # Framework mapping (owasp, pci_dss, nist, soc2 mapper)
-│   ├── oracles/                      # ★ apply_oracle.sh, oracle_runner.py
-│   ├── refinement/                   # ★ refine_loop.sh
-│   ├── poc/                          # ★ generate_poc.sh, placeholder_resolver.py
-│   ├── verify/                       # ★ recon_verify, discovery_verify, preflight_request
-│   ├── tracker/                      # Metrics (accuracy_report, bounty_analytics, finding_manager)
-│   ├── reporter/                     # Report-generation helpers
-│   ├── pt-common/                    # Shared utilities (evidence.sh, scope_guard commons)
-│   └── install/                      # /install-tools implementation
-│
-├── hooks/                            # Claude Code hooks
-│   ├── scope-guard.sh                # Blocks out-of-scope traffic
-│   ├── rate-limiter.sh               # Enforces rate limiting
-│   └── …
-│
-└── workspace/                        # Execution results (gitignored)
-    ├── programs/<domain>/            # Web BB (Recon → Discovery → Hypothesis → Test → Report)
-    ├── engagements/<engagement_id>/  # Contract engagements (Internal / Cloud / AD + Post-exploit + Compliance)
-    └── metrics/
-        └── hypothesis_accuracy.json  # Central metrics store (see below)
+├── CLAUDE.md                    # Global Claude Code operating rules
+├── README.md / README_JP.md
+├── commands/                    # /xxx command definitions (12)
+├── skills/                      # pt-xxx skills (14)
+├── agents/                      # specialist agents (12)
+├── references/
+│   ├── attack_patterns/
+│   ├── app_archetypes/
+│   ├── chain_templates/
+│   ├── ai_llm_patterns/
+│   ├── oracles/                 # ★ crash-oracle definitions (Web 14, Infra/AD/Cloud 5)
+│   ├── refinement_strategies/   # ★ payload-evolution tiers
+│   ├── poc_templates/           # ★ PoC generation templates
+│   ├── verify/                  # ★ cheap_check dictionary
+│   ├── infra_patterns/
+│   ├── compliance_mappings/
+│   └── report_templates/
+├── scripts/
+│   ├── recon/ ad/ infra/ cloud/ scanner/ auth/
+│   ├── post-exploit/ compliance/
+│   ├── oracles/                 # apply_oracle.sh, oracle_runner.py
+│   ├── refinement/              # refine_loop.sh
+│   ├── poc/                     # generate_poc.sh
+│   ├── verify/                  # recon_verify, discovery_verify, preflight_request
+│   ├── tracker/                 # accuracy_report, bounty_analytics
+│   └── pt-common/
+├── hooks/                       # scope-guard, rate-limiter, checkpoint, …
+├── examples/                    # sample_program/, sample_engagement/ — runnable fixtures
+└── workspace/                   # execution results (gitignored)
 ```
 
-★ = Introduced as part of the Mythos-style pipeline.
+★ = Mythos-style pipeline.
 
 ---
 
 ## Metrics & Calibration
 
-`workspace/metrics/hypothesis_accuracy.json` is the central metrics store. Sections:
+`workspace/metrics/hypothesis_accuracy.json` is the central metrics store.
 
-### Baseline counters
-- `total_hypotheses`, `total_confirmed`, `total_rejected`, `overall_accuracy`
-
-### Per-vuln-type accuracy (`by_type`)
-```json
-"idor": {
-  "total": 42, "confirmed": 12, "rejected": 25,
-  "accuracy": 0.320,
-  "avg_predicted_confidence": 0.65,
-  "calibration_gap": -0.33,    // overconfidence (predicted 65%, actual 32%)
-  "trend": "improving"
-}
-```
-
-### Per-archetype accuracy (`by_app_type`)
-SaaS / Ecommerce / Fintech / AI-Integrated, etc.
-
-### Per-stage / per-inference-class (`by_stage`, `by_inference_class`)
-Pinpoints whether accuracy loss is in recon inference, hypothesis generation, or test design:
-```json
-"by_inference_class": {
-  "archetype":     {"accuracy": 0.85},  // archetype calls are mostly correct
-  "framework":     {"accuracy": 0.70},  // framework detection is decent
-  "endpoint_role": {"accuracy": 0.60},  // endpoint classification could improve
-  "precondition":  {"accuracy": 0.45}   // precondition assumptions are weak
-}
-```
-
-### Oracle metrics (`oracle_metrics`)
-```json
-"by_vuln_type": {
-  "idor": {"oracle_applied": 12, "confirmed": 4, "refuted": 7, "inconclusive": 1}
-}
-```
-
-### Refinement metrics — Mythos-equivalent KPI
-```json
-"xss": {
-  "total_hypotheses_refined": 8,
-  "confirmed_at_iter_1": 3,     // Tier 1 canonical confirm = "first-attempt"
-  "confirmed_at_iter_2": 2,
-  "confirmed_at_iter_3": 1,
-  "refuted_after_all_tiers": 2,
-  "avg_iterations_to_confirm": 1.67
-}
-```
-`confirmed_at_iter_1 / total_hypotheses_refined` is Naze's proxy for **Mythos' "first-attempt 83%" metric**.
-
-### Preflight savings (`preflight_savings`)
-```json
-"preflight_savings": {
-  "total_hypotheses": 45,
-  "preflight_rejected": 18,    // 40% rejected by preflight → tester never started
-  "full_tester_avoided_requests_estimate": 900
-}
-```
-
-### PoC metrics (`poc_metrics`)
-```json
-"poc_metrics": {"total_generated": 12, "by_vuln_type": {"idor": 4, "xss": 3, "ssrf": 2}}
-```
-
-### Viewing the metrics
+- **Baseline counters** — `total_hypotheses`, `total_confirmed`, `total_rejected`, `overall_accuracy`.
+- **Per-vuln-type accuracy** (`by_type`) — predicted vs. observed confidence per type; `calibration_gap` exposes overconfidence.
+- **Per-archetype accuracy** (`by_app_type`) — SaaS / Ecommerce / Fintech / AI-Integrated, etc.
+- **Per-stage / per-inference-class** (`by_stage`, `by_inference_class`) — pinpoints whether the loss is in recon inference, hypothesis generation, or test design.
+- **Oracle metrics** (`oracle_metrics`) — verdict distribution per vuln type.
+- **Refinement metrics** — Mythos-equivalent KPI: `confirmed_at_iter_1 / total_hypotheses_refined` is Naze's proxy for the "first-attempt 83%" metric.
+- **Preflight savings** — hypotheses pruned before tester start + estimated request budget saved.
 
 ```bash
 # Full report
@@ -648,6 +482,47 @@ bash scripts/verify/accuracy_tracker_granular.sh report
 # Per-type detail
 bash scripts/tracker/accuracy_report.sh
 ```
+
+---
+
+## Roadmap
+
+Concrete next steps tracked in the codebase (see `naze-automation-design-v4-delta.md` §Phase 6 and FAQ Q5):
+
+- [ ] **Source-code analysis** — currently black-box only. Plan: integrate OSS dep analysis (Q3 2026).
+- [ ] **Docker-sandbox PoC execution** — currently HTTP-only verification. Plan: containerised exploit replay (Q4 2026).
+- [ ] **LDAP signing / SSL / default-creds Infra oracles** — migrate ad-hoc checks in `scripts/infra/` into `references/oracles/`.
+- [ ] **AS-REP roasting / ESC2-ESC11 AD oracles** — extend the Kerberoast/ADCS family.
+- [ ] **PortSwigger Top 10 annual import job** — turn each year's top techniques into oracles + refinement tiers automatically.
+- [ ] **OWASP LLM Top 10 continuous tracking** — watch upstream and emit gap reports for new categories.
+- [ ] **GraphQL / gRPC tester agents** — surface-specific testers leveraging existing oracles.
+
+PRs that take any of these on are highly welcome — see [Contributing](#contributing).
+
+---
+
+## Contributing
+
+Naze is MIT-licensed and built on Anthropic's Claude Code. The fastest way to contribute is **adding a new vulnerability type**, which is a 4-file recipe:
+
+1. `references/oracles/<type>_oracle.md` — Crash Oracle definition
+2. `references/refinement_strategies/<type>_refinement.md` — Tier 1–4 payloads
+3. `references/poc_templates/<type>_poc.md` — 4-format PoC template
+4. Add `eval_<type>` to the `EVALUATORS` dict in `scripts/oracles/oracle_runner.py`
+
+Model your additions on `oracles/idor_oracle.md` and `oracles/smb_signing_oracle.md` — everything else wires in automatically. Full guide: [CONTRIBUTING.md](CONTRIBUTING.md). Issues and PRs alike are reviewed by a human; security-sensitive contributions follow [SECURITY.md](SECURITY.md).
+
+### Star history
+
+[![Star History Chart](https://api.star-history.com/svg?repos=nano-ctf/bb-hunter&type=Date)](https://star-history.com/#nano-ctf/bb-hunter&Date)
+
+---
+
+## Featured / Inspired by
+
+- **[Anthropic Claude Mythos preview](https://red.anthropic.com/2026/mythos-preview/)** — the crash-oracle principle Naze is built on.
+- **[Project Glasswing](https://www.anthropic.com/glasswing)** — Mythos distribution context.
+- **["Address Sanitizer as a perfect crash oracle"](https://github.com/google/sanitizers)** — the original ASan project that inspired Mythos.
 
 ---
 
@@ -661,7 +536,7 @@ bash scripts/tracker/accuracy_report.sh
 - **Internal network audit**: `infra-tester-agent` covers SMB signing, LDAP signing, SSL/TLS, default credentials, and patch level.
 - **LLM application testing**: the moment an AI endpoint is detected, `llm-tester` activates.
 
-See [Representative Use Cases](#representative-use-cases).
+See [Use Cases](#use-cases).
 
 ### Q2. How do I pick `engagement_type`?
 
@@ -688,22 +563,22 @@ Conventional scanners (nuclei, Burp Scanner, etc.) fire every template, so diffe
 
 | Mythos capability | Naze status |
 |-------------------|------------------|
-| Machine-decidable crash oracle (ASan-equivalent) | ✅ 12 Web vuln types + 5 Infra/AD/Cloud (SMB Signing, Kerberoast, ADCS ESC1, S3 Public Bucket, AWS IAM Overprivilege) |
+| Machine-decidable crash oracle (ASan-equivalent) | ✅ 14 Web vuln types + 5 Infra/AD/Cloud (SMB Signing, Kerberoast, ADCS ESC1, S3 Public Bucket, AWS IAM Overprivilege) |
 | Iterative refine loop (read → adjust → retry) | ✅ 4 tiers × max 4 iterations |
 | PoC auto-generation | ✅ 4 formats simultaneously (sh/py/xml/md) |
 | Deterministic verdicts | ✅ Same input → same output |
 | False-positive suppression | ✅ `false_positive_guards` always gate confirmation |
 | Metrics (first-attempt rate) | ✅ `confirmed_at_iter_1` tracked |
-| **Source-code analysis** | ❌ Black-box only today (OSS-dep analysis planned) |
-| **Docker-sandbox PoC execution** | ❌ HTTP-only today (evaluated for Phase C) |
+| **Source-code analysis** | ❌ Black-box only today (OSS-dep analysis planned — see [Roadmap](#roadmap)) |
+| **Docker-sandbox PoC execution** | ❌ HTTP-only today (planned — see [Roadmap](#roadmap)) |
 
-Note: as of this release, Infra (SMB Signing), AD (Kerberoasting / ADCS ESC1), and Cloud (S3 Public Bucket / AWS IAM Overprivilege) oracles ship with full refinement strategies and PoC templates. Additional Infra oracles (LDAP signing, SSL/TLS, default credentials) and AD oracles (AS-REP roasting, ESC2-ESC11) remain on the roadmap; the corresponding `scripts/infra/*.sh` and `scripts/ad/*.sh` continue to provide their own boolean checks until they are migrated.
+Additional Infra oracles (LDAP signing, SSL/TLS, default credentials) and AD oracles (AS-REP roasting, ESC2-ESC11) remain on the roadmap; the corresponding `scripts/infra/*.sh` and `scripts/ad/*.sh` continue to provide their own boolean checks until they are migrated.
 
 ### Q6. Which oracle is the most mature?
 
 1. **IDOR** (`oracles/idor_oracle.md`) — the two-account design generalises well
 2. **SSRF** (`oracles/ssrf_oracle.md`) — Interactsh OOB has near-zero false positives
-3. **SQLi** (`oracles/sqli_oracle.md`) — combined 4–7s timing delta + DB signature
+3. **SQLi** (`oracles/sqli_oracle.md`) — combined 4–7 s timing delta + DB signature
 
 Because LLMs are probabilistic, `prompt_injection_oracle.md` uses a 3/5 reproducibility threshold.
 
@@ -713,13 +588,7 @@ Every phase writes `checkpoint.log`, so `/engage <target> --resume` picks up fro
 
 ### Q8. How do I add a new vulnerability type?
 
-Four files and you're done:
-1. `references/oracles/<type>_oracle.md` — Crash Oracle definition
-2. `references/refinement_strategies/<type>_refinement.md` — Tier 1–4 payloads
-3. `references/poc_templates/<type>_poc.md` — 4-format template
-4. Add `eval_<type>` to the `EVALUATORS` dict in `scripts/oracles/oracle_runner.py`
-
-Model it after the existing `idor_oracle.md` — everything else wires itself in automatically.
+Four files and you're done — see [Contributing](#contributing).
 
 ### Q9. What about accidentally hitting out-of-scope hosts?
 
@@ -727,7 +596,7 @@ Every HTTP / SMB / LDAP request goes through `hooks/scope-guard.sh`. Out-of-scop
 
 ### Q10. What about rate limiting?
 
-Default is 10 req/s with adaptive mode (auto-slow on 429). A 3–5s wait is inserted between hypotheses. Override per engagement in `engagement.json`.
+Default is 10 req/s with adaptive mode (auto-slow on 429). A 3–5 s wait is inserted between hypotheses. Override per engagement in `engagement.json`.
 
 ---
 
@@ -736,11 +605,11 @@ Default is 10 req/s with adaptive mode (auto-slow on 429). A 3–5s wait is inse
 - Use this tool **only within scopes you have explicit written authorisation to test**.
 - Required authorisation per engagement type:
   - **Web Bug Bounty**: follow the program's rules and scope
-  - **Internal / AD pentest**: **signed contract + written Rules of Engagement (RoE)**
+  - **Internal / AD pentest**: signed contract + written Rules of Engagement (RoE)
   - **Cloud review**: written consent from the account owner plus compliance with the relevant AWS / Azure / GCP penetration-testing policy
 - `engagement.json`'s `rules_of_engagement.prohibited_actions` (e.g. DoS, prod-data destruction, real exfil) are **strictly honoured by every agent**.
 - Disclose any findings through **Coordinated Disclosure**.
-- The authors assume no liability for harm caused by use of this software.
+- MIT-licensed. The authors assume no liability for harm caused by use of this software.
 
 ---
 
@@ -751,5 +620,3 @@ Default is 10 req/s with adaptive mode (auto-slow on 429). A 3–5s wait is inse
 - `naze-automation-design-v4-delta.md` — v4 delta (+11 attack types + AI/LLM)
 - `naze-implementation-blueprint.md` — Subagent + Hook + Skill design
 - `naze-agent-teams-guide.md` — Agent-teams patterns
-- [Claude Mythos Preview (red.anthropic.com)](https://red.anthropic.com/2026/mythos-preview/) — origin of the accuracy-improvement mechanisms
-- [Project Glasswing](https://www.anthropic.com/glasswing) — Mythos distribution
